@@ -59,6 +59,20 @@ describe('Hardware abstraction + Virtual Locker (e2e)', () => {
       .expect(201);
     const condominiumId = (condRes.body as IdResponse).id;
 
+    const unitRes = await request(app.getHttpServer())
+      .post(`/api/v1/condominiums/${condominiumId}/units`)
+      .set('Authorization', `Bearer ${token}`)
+      .send({ identifier: `Apto ${Math.floor(Math.random() * 100000)}` })
+      .expect(201);
+    const unitId = (unitRes.body as IdResponse).id;
+
+    const residentRes = await request(app.getHttpServer())
+      .post('/api/v1/residents')
+      .set('Authorization', `Bearer ${token}`)
+      .send({ unitId, name: 'Morador Teste', phone: '+5511999990000' })
+      .expect(201);
+    const residentId = (residentRes.body as IdResponse).id;
+
     const lockerRes = await request(app.getHttpServer())
       .post('/api/v1/lockers')
       .set('Authorization', `Bearer ${token}`)
@@ -80,7 +94,7 @@ describe('Hardware abstraction + Virtual Locker (e2e)', () => {
       .expect(201);
     const compartmentId = (compartmentRes.body as IdResponse).id;
 
-    return { lockerId, compartmentId };
+    return { lockerId, compartmentId, residentId };
   }
 
   beforeAll(async () => {
@@ -193,6 +207,53 @@ describe('Hardware abstraction + Virtual Locker (e2e)', () => {
       where: { compartmentId },
     });
     expect(command!.status).toBe('SENT');
+
+    // Sem entrega ativa nesse compartimento: fechar a porta libera de volta
+    // pra AVAILABLE (ex: abertura manual pra manutenção).
+    await waitFor(async () => {
+      const compartment = await prisma.compartment.findUniqueOrThrow({
+        where: { id: compartmentId },
+      });
+      return compartment.status === 'AVAILABLE';
+    });
+  });
+
+  it('compartimento com entrega ativa não é liberado ao fechar a porta', async () => {
+    const { residentId, compartmentId } = await setupLockerWithCompartment(
+      tokenA,
+      true,
+    );
+
+    const deliveryRes = await request(app.getHttpServer())
+      .post('/api/v1/deliveries')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ residentId, size: 'M' })
+      .expect(201);
+    const delivery = deliveryRes.body as {
+      status: string;
+      compartmentId: string;
+    };
+    expect(delivery.status).toBe('ALLOCATED');
+    expect(delivery.compartmentId).toBe(compartmentId);
+
+    await request(app.getHttpServer())
+      .post(`/api/v1/compartments/${compartmentId}/open`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(201);
+
+    await waitFor(async () => {
+      const closed = await prisma.hardwareEvent.findFirst({
+        where: { compartmentId, type: 'DOOR_CLOSED' },
+      });
+      return closed !== null;
+    });
+    // Dá tempo do side-effect processar antes de checar o estado final.
+    await new Promise((resolve) => setTimeout(resolve, 100));
+
+    const compartment = await prisma.compartment.findUniqueOrThrow({
+      where: { id: compartmentId },
+    });
+    expect(compartment.status).not.toBe('AVAILABLE');
   });
 
   it('locker OFFLINE: comando é rejeitado mas fica registrado para auditoria', async () => {

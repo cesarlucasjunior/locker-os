@@ -98,7 +98,40 @@ export class HardwareEventService {
           where: { id: input.lockerId },
           data: { lastSeenAt: new Date() },
         });
+        if (input.compartmentId) {
+          await this.releaseIfNoActiveDelivery(input.compartmentId);
+        }
         break;
     }
+  }
+
+  /**
+   * Fechar a porta de um compartimento OPEN sem nenhuma entrega ativa
+   * associada (ex: abertura manual de um compartimento vazio para
+   * manutenção) o devolve pra AVAILABLE. Se houver uma entrega ativa
+   * (ALLOCATED/STORED/PICKUP_PENDING), não mexe — o pickup flow é quem
+   * decide essa transição, pra não liberar um compartimento que ainda tem
+   * pacote dentro.
+   */
+  private async releaseIfNoActiveDelivery(
+    compartmentId: string,
+  ): Promise<void> {
+    const compartment = await this.prisma.compartment.findUnique({
+      where: { id: compartmentId },
+    });
+    if (compartment?.status !== 'OPEN') return;
+
+    const activeDelivery = await this.prisma.delivery.findFirst({
+      where: {
+        compartmentId,
+        status: { in: ['ALLOCATED', 'STORED', 'PICKUP_PENDING'] },
+      },
+    });
+    if (activeDelivery) return;
+
+    await this.prisma.compartment.update({
+      where: { id: compartmentId },
+      data: { status: 'AVAILABLE' },
+    });
   }
 }
