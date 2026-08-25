@@ -146,6 +146,7 @@ describe('Pickup flow completo (e2e)', () => {
         slug: tenantSlug,
         adminEmail: `admin@${tenantSlug}.dev`,
         adminPassword,
+        planCode: 'ENTERPRISE' as const,
       })
       .expect(201);
 

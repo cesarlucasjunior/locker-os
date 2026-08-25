@@ -1,4 +1,12 @@
-import { IsEmail, IsString, Matches, MinLength } from 'class-validator';
+import { PlanCode } from '@prisma/client';
+import {
+  IsEmail,
+  IsEnum,
+  IsOptional,
+  IsString,
+  Matches,
+  MinLength,
+} from 'class-validator';
 
 export class CreateTenantDto {
   @IsString()
@@ -17,4 +25,9 @@ export class CreateTenantDto {
   @IsString()
   @MinLength(8)
   adminPassword!: string;
+
+  /** Padrão STARTER se não informado. */
+  @IsOptional()
+  @IsEnum(PlanCode)
+  planCode?: PlanCode;
 }

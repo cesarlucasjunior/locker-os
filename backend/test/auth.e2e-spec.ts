@@ -78,6 +78,7 @@ describe('Auth + Tenancy (e2e)', () => {
         slug: tenantASlug,
         adminEmail: `admin@${tenantASlug}.dev`,
         adminPassword,
+        planCode: 'ENTERPRISE' as const,
       })
       .expect(201);
 
@@ -89,6 +90,7 @@ describe('Auth + Tenancy (e2e)', () => {
         slug: tenantBSlug,
         adminEmail: `admin@${tenantBSlug}.dev`,
         adminPassword,
+        planCode: 'ENTERPRISE' as const,
       })
       .expect(201);
   });
@@ -112,6 +114,7 @@ describe('Auth + Tenancy (e2e)', () => {
         slug: `tenant-c-${suffix}`,
         adminEmail: 'x@x.dev',
         adminPassword,
+        planCode: 'ENTERPRISE' as const,
       })
       .expect(403);
   });

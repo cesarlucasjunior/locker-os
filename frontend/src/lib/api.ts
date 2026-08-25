@@ -9,7 +9,9 @@ import type {
   LockerWithCompartments,
   MarkStoredResult,
   OpenCompartmentResult,
+  PlanCode,
   Resident,
+  Subscription,
   Tenant,
   Unit,
 } from "./types";
@@ -106,8 +108,20 @@ export const api = {
 
   me: () => request<AuthenticatedUser>("/auth/me"),
 
-  createTenant: (input: { name: string; slug: string; adminEmail: string; adminPassword: string }) =>
-    request<Tenant>("/tenants", { method: "POST", body: JSON.stringify(input) }),
+  createTenant: (input: {
+    name: string;
+    slug: string;
+    adminEmail: string;
+    adminPassword: string;
+    planCode?: PlanCode;
+  }) => request<Tenant>("/tenants", { method: "POST", body: JSON.stringify(input) }),
+  listTenants: () => request<Tenant[]>("/tenants"),
+  changeTenantPlan: (id: string, planCode: PlanCode) =>
+    request<Subscription>(`/tenants/${id}/plan`, {
+      method: "PATCH",
+      body: JSON.stringify({ planCode }),
+    }),
+  getMySubscription: () => request<Subscription>("/tenants/me/subscription"),
 
   listCondominiums: () => request<Condominium[]>("/condominiums"),
   getCondominium: (id: string) => request<Condominium>(`/condominiums/${id}`),

@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { api } from "@/lib/api";
+import type { Subscription } from "@/lib/types";
 
 const NAV_ITEMS = [
   { href: "/condominios", label: "Condomínios" },
@@ -15,12 +17,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const { user, loading, logout } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+  const [subscription, setSubscription] = useState<Subscription | null>(null);
 
   useEffect(() => {
     if (!loading && !user) {
       router.replace("/login");
     }
   }, [loading, user, router]);
+
+  useEffect(() => {
+    if (user && user.role !== "SUPER_ADMIN") {
+      api.getMySubscription().then(setSubscription).catch(() => setSubscription(null));
+    }
+  }, [user]);
 
   if (loading || !user) {
     return (
@@ -60,6 +69,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         </nav>
         <div className="border-t border-zinc-200 pt-4 text-xs text-zinc-500 dark:border-zinc-800">
           <div className="mb-2">{user.role}</div>
+          {subscription && (
+            <div className="mb-2">
+              Plano {subscription.plan.name}
+              {subscription.plan.maxLockers !== null && ` (até ${subscription.plan.maxLockers} lockers)`}
+            </div>
+          )}
           <button onClick={() => void logout()} className="underline hover:text-zinc-900 dark:hover:text-zinc-100">
             Sair
           </button>

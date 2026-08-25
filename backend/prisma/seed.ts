@@ -21,6 +21,19 @@ async function main() {
     });
   }
 
+  const plans: { code: 'STARTER' | 'PRO' | 'ENTERPRISE'; name: string; maxLockers: number | null }[] = [
+    { code: 'STARTER', name: 'Starter', maxLockers: 3 },
+    { code: 'PRO', name: 'Pro', maxLockers: 20 },
+    { code: 'ENTERPRISE', name: 'Enterprise', maxLockers: null },
+  ];
+  for (const plan of plans) {
+    await prisma.plan.upsert({
+      where: { code: plan.code },
+      update: { name: plan.name, maxLockers: plan.maxLockers },
+      create: plan,
+    });
+  }
+
   console.log(`Seed ok. SUPER_ADMIN: ${superAdminEmail} / ${superAdminPassword}`);
 }
 

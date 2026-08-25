@@ -29,9 +29,54 @@ model Tenant {
   createdAt DateTime     @default(now()) @map("created_at")
   updatedAt DateTime     @updatedAt @map("updated_at")
 
-  users User[]
+  users        User[]
+  subscription Subscription?
 
   @@map("tenants")
+}
+
+enum PlanCode {
+  STARTER
+  PRO
+  ENTERPRISE
+}
+
+// Sem preço aqui de propósito — ainda não vendemos, e quando vendermos o
+// valor é conversa comercial, não algo pra hardcodar. maxLockers é o único
+// limite que o sistema de fato aplica.
+model Plan {
+  id         String   @id @default(uuid())
+  code       PlanCode @unique
+  name       String
+  maxLockers Int?     @map("max_lockers")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  subscriptions Subscription[]
+
+  @@map("plans")
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+}
+
+// Faturamento manual nesse estágio — não existe gateway de pagamento
+// integrado ainda (Fase 13). Isso só registra qual plano cada tenant tem e
+// aplica o limite dele.
+model Subscription {
+  id        String             @id @default(uuid())
+  tenantId  String             @unique @map("tenant_id")
+  planId    String             @map("plan_id")
+  status    SubscriptionStatus @default(ACTIVE)
+  createdAt DateTime           @default(now()) @map("created_at")
+  updatedAt DateTime           @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id])
+  plan   Plan   @relation(fields: [planId], references: [id])
+
+  @@map("subscriptions")
 }
 
 model User {

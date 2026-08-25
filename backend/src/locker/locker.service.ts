@@ -27,10 +27,12 @@ export class LockerService {
   async createLocker(dto: CreateLockerDto) {
     // findCondominium já garante que o condomínio pertence ao tenant autenticado.
     await this.condominiumService.findCondominium(dto.condominiumId);
+    const tenantId = this.tenantContext.requireTenantId();
+    await this.assertUnderLockerLimit(tenantId);
 
     return this.prisma.locker.create({
       data: {
-        tenantId: this.tenantContext.requireTenantId(),
+        tenantId,
         condominiumId: dto.condominiumId,
         name: dto.name,
         manufacturer: dto.manufacturer,
@@ -116,5 +118,20 @@ export class LockerService {
       compartmentId: compartment.id,
       commandId: randomUUID(),
     });
+  }
+
+  private async assertUnderLockerLimit(tenantId: string): Promise<void> {
+    const subscription = await this.prisma.subscription.findUnique({
+      where: { tenantId },
+      include: { plan: true },
+    });
+    if (!subscription || subscription.plan.maxLockers === null) return;
+
+    const count = await this.prisma.locker.count({ where: { tenantId } });
+    if (count >= subscription.plan.maxLockers) {
+      throw new ConflictException(
+        `Limite de ${subscription.plan.maxLockers} lockers do plano ${subscription.plan.name} atingido.`,
+      );
+    }
   }
 }

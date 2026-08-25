@@ -140,6 +140,7 @@ describe('Hardware abstraction + Virtual Locker (e2e)', () => {
           slug,
           adminEmail: `admin@${slug}.dev`,
           adminPassword,
+          planCode: 'ENTERPRISE' as const,
         })
         .expect(201);
     }

@@ -6,12 +6,26 @@ export interface AuthenticatedUser {
   role: Role;
 }
 
+export type PlanCode = "STARTER" | "PRO" | "ENTERPRISE";
+
+export interface Plan {
+  code: PlanCode;
+  name: string;
+  maxLockers: number | null;
+}
+
+export interface Subscription {
+  status: "ACTIVE" | "PAST_DUE" | "CANCELED";
+  plan: Plan;
+}
+
 export interface Tenant {
   id: string;
   name: string;
   slug: string;
   status: "ACTIVE" | "SUSPENDED";
   createdAt: string;
+  subscription?: Subscription;
 }
 
 export interface Lead {

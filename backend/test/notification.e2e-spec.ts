@@ -135,6 +135,7 @@ describe('Notificação (WhatsApp fake) (e2e)', () => {
         slug: tenantSlug,
         adminEmail: `admin@${tenantSlug}.dev`,
         adminPassword,
+        planCode: 'ENTERPRISE' as const,
       })
       .expect(201);
 

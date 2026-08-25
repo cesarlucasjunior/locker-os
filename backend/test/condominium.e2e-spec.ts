@@ -65,6 +65,7 @@ describe('Condominium/Locker/Resident (e2e)', () => {
           slug,
           adminEmail: `admin@${slug}.dev`,
           adminPassword,
+          planCode: 'ENTERPRISE' as const,
         })
         .expect(201);
     }
