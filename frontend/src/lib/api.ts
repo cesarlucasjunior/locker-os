@@ -148,6 +148,8 @@ export const api = {
   getLocker: (id: string) => request<LockerWithCompartments>(`/lockers/${id}`),
   createLocker: (input: { condominiumId: string; name: string }) =>
     request<Locker>("/lockers", { method: "POST", body: JSON.stringify(input) }),
+  setLockerStatus: (id: string, status: "ONLINE" | "OFFLINE") =>
+    request<Locker>(`/lockers/${id}/status`, { method: "PATCH", body: JSON.stringify({ status }) }),
 
   createCompartment: (lockerId: string, input: { code: string; size: "S" | "M" | "L" }) =>
     request<Compartment>(`/lockers/${lockerId}/compartments`, {

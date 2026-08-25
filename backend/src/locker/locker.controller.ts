@@ -14,6 +14,7 @@ import { CreateLockerDto } from './dto/create-locker.dto';
 import { UpdateLockerDto } from './dto/update-locker.dto';
 import { CreateCompartmentDto } from './dto/create-compartment.dto';
 import { UpdateCompartmentDto } from './dto/update-compartment.dto';
+import { SetLockerStatusDto } from './dto/set-locker-status.dto';
 
 @Controller()
 export class LockerController {
@@ -45,6 +46,12 @@ export class LockerController {
   @Delete('lockers/:id')
   removeLocker(@Param('id') id: string) {
     return this.lockerService.removeLocker(id);
+  }
+
+  @Roles('TENANT_ADMIN', 'OPERATOR')
+  @Patch('lockers/:id/status')
+  setLockerStatus(@Param('id') id: string, @Body() dto: SetLockerStatusDto) {
+    return this.lockerService.setStatus(id, dto.status);
   }
 
   @Roles('TENANT_ADMIN')

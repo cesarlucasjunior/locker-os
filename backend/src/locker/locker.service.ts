@@ -10,6 +10,7 @@ import { TenantContext } from '../tenant/tenant-context';
 import { CondominiumService } from '../condominium/condominium.service';
 import { HARDWARE_GATEWAY } from '../hardware/hardware-gateway.interface';
 import type { HardwareGateway } from '../hardware/hardware-gateway.interface';
+import { HardwareEventService } from '../hardware/hardware-event.service';
 import { CreateLockerDto } from './dto/create-locker.dto';
 import { UpdateLockerDto } from './dto/update-locker.dto';
 import { CreateCompartmentDto } from './dto/create-compartment.dto';
@@ -22,6 +23,7 @@ export class LockerService {
     private readonly tenantContext: TenantContext,
     private readonly condominiumService: CondominiumService,
     @Inject(HARDWARE_GATEWAY) private readonly hardwareGateway: HardwareGateway,
+    private readonly hardwareEventService: HardwareEventService,
   ) {}
 
   async createLocker(dto: CreateLockerDto) {
@@ -118,6 +120,23 @@ export class LockerService {
       compartmentId: compartment.id,
       commandId: randomUUID(),
     });
+  }
+
+  /**
+   * Simula o dispositivo "avisando" que está online/offline — enquanto não
+   * existe hardware real com heartbeat próprio, é assim que um operador
+   * traz um locker pra ONLINE. Passa pelo mesmo pipeline idempotente de
+   * eventos (Fase 5), então gera HardwareEvent/auditoria como qualquer
+   * outro evento de hardware.
+   */
+  async setStatus(id: string, status: 'ONLINE' | 'OFFLINE') {
+    await this.findLocker(id);
+    await this.hardwareEventService.ingest({
+      eventId: randomUUID(),
+      lockerId: id,
+      type: status,
+    });
+    return this.findLocker(id);
   }
 
   private async assertUnderLockerLimit(tenantId: string): Promise<void> {

@@ -21,6 +21,7 @@ export default function LockerDetailPage({ params }: { params: Promise<{ id: str
   const [error, setError] = useState<string | null>(null);
   const [openingId, setOpeningId] = useState<string | null>(null);
   const [openResult, setOpenResult] = useState<string | null>(null);
+  const [togglingStatus, setTogglingStatus] = useState(false);
 
   function reload() {
     api.getLocker(id).then(setLocker).catch(() => setLocker(null));
@@ -58,6 +59,20 @@ export default function LockerDetailPage({ params }: { params: Promise<{ id: str
     }
   }
 
+  async function handleToggleStatus() {
+    if (!locker) return;
+    setTogglingStatus(true);
+    try {
+      const next = locker.status === "ONLINE" ? "OFFLINE" : "ONLINE";
+      await api.setLockerStatus(locker.id, next);
+      reload();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Erro ao mudar status do locker.");
+    } finally {
+      setTogglingStatus(false);
+    }
+  }
+
   if (!locker) {
     return <p className="text-sm text-zinc-500">Carregando...</p>;
   }
@@ -75,6 +90,13 @@ export default function LockerDetailPage({ params }: { params: Promise<{ id: str
         >
           {locker.status}
         </span>
+        <button
+          onClick={() => void handleToggleStatus()}
+          disabled={togglingStatus}
+          className="rounded border border-zinc-300 px-3 py-1 text-xs hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+        >
+          {locker.status === "ONLINE" ? "Marcar OFFLINE" : "Marcar ONLINE"}
+        </button>
         <Link
           href={`/lockers/${id}/simulador`}
           className="ml-auto rounded border border-zinc-300 px-3 py-1 text-xs hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
