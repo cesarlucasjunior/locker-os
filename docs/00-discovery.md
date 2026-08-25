@@ -42,22 +42,26 @@ desde o commit 1 — são baratos agora, catastróficos de retrofitar depois).
 
 ## 3. Plano de fases revisado
 
-| Fase | Conteúdo | Complexidade |
+| Fase | Conteúdo | Status |
 |---|---|---|
-| 0 | Discovery (este documento) | — |
-| 1 | Foundation: NestJS skeleton (módulos `common`, `auth`, `tenant`), schema Prisma inicial, Next.js skeleton, docker-compose (postgres+backend+frontend), CI básico | M |
-| 2 | Auth + tenancy: JWT access/refresh, rotação, `TenantContext`, roles, testes de isolamento | M-L |
-| 3 | Condominium + resident + locker + compartment (CRUD mínimo, sem UI completa) | M |
-| 4 | Delivery + allocation + pickup token (hash, modelo de token/autorização em duas camadas) | L |
-| 5 | Virtual Locker + hardware abstraction | M |
-| 6 | Pickup flow completo (`AuthorizePickup` end-to-end, máquina de estados, testes) | L |
-| 7 | WhatsApp abstraction + Fake gateway + provedor rápido pro piloto | S-M |
-| 8 | Onboarding manual do 1º tenant piloto + go-live real | — (processo, não código) |
-| 9 | Landing page + captura de leads | S-M |
-| 10 | Billing mínimo (plano único, faturamento manual) | S |
-| 11 | Dashboard completo + hardening avançado | M-L (quando houver 2º/3º tenant) |
-| 12 | WhatsApp oficial (Meta Cloud API) | L (gargalo é aprovação da Meta, não código) |
-| 13 | Self-service signup + billing automatizado | L (só quando modelo comercial validado) |
+| 0 | Discovery (este documento) | ✅ |
+| 1 | Foundation: NestJS + Prisma + Next.js + docker-compose + CI | ✅ |
+| 2 | Auth + tenancy: JWT access/refresh, rotação, `TenantContext`, roles, testes de isolamento | ✅ |
+| 3 | Condominium + resident + locker + compartment | ✅ |
+| 4 | Delivery + allocation + pickup token (hash, token/autorização em duas camadas) | ✅ |
+| 5 | Virtual Locker + hardware abstraction (`HardwareGateway`, idempotência de comando/evento) | ✅ |
+| 6 | Pickup flow completo (`AuthorizePickup` end-to-end, máquina de estados) | ✅ |
+| 7 | WhatsApp abstraction + Fake gateway | ✅ |
+| — | Dashboard operacional (tenant) + Backoffice (SUPER_ADMIN) + simulação visual do armário | ✅ (adiantado, fora de ordem — viabilizava a Fase 8) |
+| 8 | Onboarding real: lead → tenant → condomínio → locker → entrega → retirada | ✅ (validado ponta a ponta em produção) |
+| 9 | Landing page + captura de leads | ✅ |
+| 10 | Billing mínimo (planos STARTER/PRO/ENTERPRISE, limite de lockers) | ✅ |
+| 11 | Gestão de usuários + auditoria (visível no dashboard) | ✅ |
+| — | **Deploy em produção** (Vercel + Cloud Run + Neon) | ✅ |
+| 12 | WhatsApp real via provedor (Twilio Sandbox) | 🔜 próximo |
+| 14 | Hardware real via MQTT + protótipo físico (ver seção 5) | 🔜 planejado |
+| 13 | Self-service signup + billing automatizado | não iniciado (só quando modelo comercial validado) |
+| 15 | WhatsApp oficial (Meta Cloud API) | não iniciado (gargalo é aprovação da Meta, não código) |
 
 ## 4. Infraestrutura
 
@@ -69,11 +73,14 @@ o gasto só cresce junto do tráfego real, nunca à frente dele.
 Duas camadas, com gatilho explícito de migração entre elas — não construir a camada 2
 antes de precisar dela.
 
-### 4.1 Camada 1 — Piloto (custo alvo: R$0/mês)
+### 4.1 Camada 1 — Piloto (custo alvo: R$0/mês) — ✅ no ar
 
-**Vercel (frontend, $0) + Google Cloud Run (backend, dentro do "Always Free" — 2M
-requisições/mês, permanente, não é trial) + Neon (Postgres serverless, tier grátis
-permanente) + GCP Secret Manager (grátis até 6 secrets / 10k acessos por mês)**.
+**Vercel (frontend) + Google Cloud Run (backend, região `southamerica-east1`) + Neon
+(Postgres serverless)**, deploy contínuo a partir do `main` via Cloud Build (repo
+conectado) e integração git nativa do Vercel — nenhum GitHub Actions de deploy
+próprio foi necessário. Secret Manager acabou não entrando ainda: os segredos
+(`DATABASE_URL`, `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`) estão como variável de
+ambiente comum no Cloud Run — revisitar quando justificar o esforço extra.
 
 Trade-offs assumidos conscientemente nesta camada:
 - Neon é acessado pela internet (TLS obrigatório + senha forte no Secret Manager),
@@ -151,6 +158,47 @@ infra/
 - Cada ambiente (`staging`/`production`) é um projeto GCP separado — evita que um erro de configuração em staging afete produção.
 - Vercel não entra no Terraform no piloto (deploy via integração git nativa é mais simples); pode entrar depois via provider oficial da Vercel se fizer sentido.
 
-## 5. Próximo passo
+## 5. Hardware real via MQTT (Fase 14)
 
-Aprovar este plano revisado (stack, fases, infra) para iniciar a **Fase 1** — nenhum código foi escrito ainda.
+Decisão: quando sair do Virtual Locker pra hardware físico (a começar por um
+protótipo próprio, depois fabricantes reais), o protocolo é **MQTT**, não HTTP
+polling. Não é só "mais correto no papel" — é o padrão real do mercado de locker/IoT
+(Last Will pra detectar offline sem heartbeat manual, push em vez de espera de
+polling), e continua dentro do princípio de custo zero via broker gerenciado.
+
+**Broker**: HiveMQ Cloud, plano grátis (até 100 conexões, 10GB/mês, retenção de 3
+dias) — suficiente pro protótipo e pro piloto inicial. Sem servidor próprio pra
+manter, mesma filosofia de infra pay-per-use das outras peças.
+
+**O que muda no backend** (pouco, de propósito — é o motivo de `HardwareGateway` ser
+uma interface desde a Fase 5):
+- Nova classe `MqttHardwareGateway` implementando o mesmo `HardwareGateway` —
+  publica `{comando, commandId}` em `lockers/{id}/commands`, assina
+  `lockers/{id}/events`. Troca uma linha na injeção de dependência
+  (`useExisting: VirtualLockerGateway` → `useExisting: MqttHardwareGateway`).
+- Eventos recebidos do broker chamam o mesmo `HardwareEventService.ingest()` que o
+  Virtual Locker já usa — mesma idempotência, mesma auditoria, zero mudança no
+  domínio (delivery, pickup, dashboard nem ficam sabendo que o protocolo mudou).
+- **Gap real a fechar**: autenticação de dispositivo. Hoje só existe JWT de usuário;
+  um locker real precisa da própria credencial (API key por dispositivo —
+  `HardwareDevice.apiKeyHash`, que já estava desenhado desde o Fase 0 original mas
+  nunca foi construído por falta de hardware pra autenticar).
+
+**Protótipo físico** (~R$80–140, tudo fácil de achar):
+
+| Peça | Função |
+|---|---|
+| ESP32 (dev board com WiFi) | Roda o firmware, fala MQTT com o HiveMQ |
+| Micro servo (SG90) | Simula a trava abrindo/fechando |
+| Reed switch (sensor magnético) | Detecta porta aberta/fechada de verdade |
+| Caixinha pequena | Simula o compartimento |
+
+Isso dá uma demo segurável na mão: manda o link de pickup de verdade, aperta
+retirar, a caixinha abre — muito mais forte que qualquer tela pra convencer um
+primeiro fabricante.
+
+## 6. Próximo passo
+
+Fases 0–11 concluídas e validadas em produção (deploy real, fluxo ponta a ponta
+testado). Em andamento: WhatsApp real (Twilio Sandbox) e hardware real via MQTT
+(protótipo físico, seção 5).
