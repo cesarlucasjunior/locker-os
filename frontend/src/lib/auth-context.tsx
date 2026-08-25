@@ -37,7 +37,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const me = await api.me();
       setUser(me);
       // SUPER_ADMIN não tem tenant — condomínios/lockers/entregas exigem um.
-      router.push(me.role === "SUPER_ADMIN" ? "/tenants" : "/condominios");
+      router.push(me.role === "SUPER_ADMIN" ? "/backoffice" : "/dashboard");
     },
     [router],
   );

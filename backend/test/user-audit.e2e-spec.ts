@@ -42,7 +42,11 @@ describe('Usuários + Auditoria (e2e)', () => {
     app = moduleFixture.createNestApplication();
     app.setGlobalPrefix('api/v1', { exclude: ['health'] });
     app.useGlobalPipes(
-      new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true, transform: true }),
+      new ValidationPipe({
+        whitelist: true,
+        forbidNonWhitelisted: true,
+        transform: true,
+      }),
     );
     await app.init();
 
@@ -76,13 +80,21 @@ describe('Usuários + Auditoria (e2e)', () => {
 
     const loginA = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: `admin@${tenantASlug}.dev`, password: adminPassword, tenantSlug: tenantASlug })
+      .send({
+        email: `admin@${tenantASlug}.dev`,
+        password: adminPassword,
+        tenantSlug: tenantASlug,
+      })
       .expect(200);
     tokenA = (loginA.body as TokenPairResponse).accessToken;
 
     const loginB = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: `admin@${tenantBSlug}.dev`, password: adminPassword, tenantSlug: tenantBSlug })
+      .send({
+        email: `admin@${tenantBSlug}.dev`,
+        password: adminPassword,
+        tenantSlug: tenantBSlug,
+      })
       .expect(200);
     tokenB = (loginB.body as TokenPairResponse).accessToken;
   });
@@ -95,7 +107,11 @@ describe('Usuários + Auditoria (e2e)', () => {
     const res = await request(app.getHttpServer())
       .post('/api/v1/users')
       .set('Authorization', `Bearer ${tokenA}`)
-      .send({ email: 'operador@ua-tenant-a.dev', password: 'operador-secret-123', role: 'OPERATOR' })
+      .send({
+        email: 'operador@ua-tenant-a.dev',
+        password: 'operador-secret-123',
+        role: 'OPERATOR',
+      })
       .expect(201);
     const user = res.body as UserResponse;
     expect(user.role).toBe('OPERATOR');
@@ -103,9 +119,15 @@ describe('Usuários + Auditoria (e2e)', () => {
 
     const loginOperator = await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'operador@ua-tenant-a.dev', password: 'operador-secret-123', tenantSlug: tenantASlug })
+      .send({
+        email: 'operador@ua-tenant-a.dev',
+        password: 'operador-secret-123',
+        tenantSlug: tenantASlug,
+      })
       .expect(200);
-    expect(typeof (loginOperator.body as TokenPairResponse).accessToken).toBe('string');
+    expect(typeof (loginOperator.body as TokenPairResponse).accessToken).toBe(
+      'string',
+    );
 
     await request(app.getHttpServer())
       .patch(`/api/v1/users/${user.id}/active`)
@@ -115,7 +137,11 @@ describe('Usuários + Auditoria (e2e)', () => {
 
     await request(app.getHttpServer())
       .post('/api/v1/auth/login')
-      .send({ email: 'operador@ua-tenant-a.dev', password: 'operador-secret-123', tenantSlug: tenantASlug })
+      .send({
+        email: 'operador@ua-tenant-a.dev',
+        password: 'operador-secret-123',
+        tenantSlug: tenantASlug,
+      })
       .expect(401);
   });
 
@@ -123,7 +149,11 @@ describe('Usuários + Auditoria (e2e)', () => {
     await request(app.getHttpServer())
       .post('/api/v1/users')
       .set('Authorization', `Bearer ${tokenB}`)
-      .send({ email: 'x@ua-tenant-b.dev', password: 'x-secret-12345', role: 'OPERATOR' })
+      .send({
+        email: 'x@ua-tenant-b.dev',
+        password: 'x-secret-12345',
+        role: 'OPERATOR',
+      })
       .expect(201);
   });
 

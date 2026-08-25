@@ -1,5 +1,6 @@
 import { tokenStore } from "./token-store";
 import type {
+  AdminSummary,
   AuditEvent,
   AuthenticatedUser,
   Compartment,
@@ -15,6 +16,7 @@ import type {
   StaffUser,
   Subscription,
   Tenant,
+  TenantSummary,
   Unit,
 } from "./types";
 
@@ -196,4 +198,7 @@ export const api = {
     request<StaffUser>(`/users/${id}/active`, { method: "PATCH", body: JSON.stringify({ isActive }) }),
 
   listAuditEvents: () => request<AuditEvent[]>("/audit-events"),
+
+  getDashboardSummary: () => request<TenantSummary>("/dashboard/summary"),
+  getAdminSummary: () => request<AdminSummary>("/dashboard/admin-summary"),
 };

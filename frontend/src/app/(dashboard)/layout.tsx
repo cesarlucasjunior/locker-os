@@ -8,6 +8,7 @@ import { api } from "@/lib/api";
 import type { Subscription } from "@/lib/types";
 
 const NAV_ITEMS = [
+  { href: "/dashboard", label: "Dashboard" },
   { href: "/condominios", label: "Condomínios" },
   { href: "/lockers", label: "Lockers" },
   { href: "/entregas", label: "Entregas" },
@@ -44,6 +45,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const navItems =
     user.role === "SUPER_ADMIN"
       ? [
+          { href: "/backoffice", label: "Backoffice" },
           { href: "/tenants", label: "Tenants" },
           { href: "/leads", label: "Leads" },
         ]

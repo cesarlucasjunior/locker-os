@@ -27,6 +27,19 @@ export interface AuditEvent {
   createdAt: string;
 }
 
+export interface TenantSummary {
+  lockers: { total: number; online: number; offline: number };
+  compartments: Record<string, number>;
+  deliveries: Record<string, number>;
+}
+
+export interface AdminSummary {
+  tenants: { total: number; active: number; suspended: number };
+  lockers: { total: number; online: number };
+  leads: { total: number; recent: Lead[] };
+  tenantsByPlan: Record<string, number>;
+}
+
 export interface Plan {
   code: PlanCode;
   name: string;
