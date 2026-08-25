@@ -40,13 +40,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   // SUPER_ADMIN não tem tenant — só telas cross-tenant fazem sentido pra ele.
+  // Usuários e Auditoria são só pra TENANT_ADMIN, não OPERATOR.
   const navItems =
     user.role === "SUPER_ADMIN"
       ? [
           { href: "/tenants", label: "Tenants" },
           { href: "/leads", label: "Leads" },
         ]
-      : NAV_ITEMS;
+      : user.role === "TENANT_ADMIN"
+        ? [...NAV_ITEMS, { href: "/usuarios", label: "Usuários" }, { href: "/auditoria", label: "Auditoria" }]
+        : NAV_ITEMS;
 
   return (
     <div className="flex min-h-full flex-1">

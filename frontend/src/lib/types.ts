@@ -8,6 +8,25 @@ export interface AuthenticatedUser {
 
 export type PlanCode = "STARTER" | "PRO" | "ENTERPRISE";
 
+export interface StaffUser {
+  id: string;
+  email: string;
+  role: Role;
+  isActive: boolean;
+  createdAt: string;
+}
+
+export interface AuditEvent {
+  id: string;
+  actorType: string;
+  actorId: string | null;
+  eventType: string;
+  entityType: string;
+  entityId: string;
+  metadata: Record<string, unknown> | null;
+  createdAt: string;
+}
+
 export interface Plan {
   code: PlanCode;
   name: string;

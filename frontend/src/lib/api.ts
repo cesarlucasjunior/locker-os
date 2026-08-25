@@ -1,5 +1,6 @@
 import { tokenStore } from "./token-store";
 import type {
+  AuditEvent,
   AuthenticatedUser,
   Compartment,
   Condominium,
@@ -11,6 +12,7 @@ import type {
   OpenCompartmentResult,
   PlanCode,
   Resident,
+  StaffUser,
   Subscription,
   Tenant,
   Unit,
@@ -186,4 +188,12 @@ export const api = {
       `/pickup/${token}/authorize`,
       { method: "POST" },
     ),
+
+  listUsers: () => request<StaffUser[]>("/users"),
+  createUser: (input: { email: string; password: string; role: "TENANT_ADMIN" | "OPERATOR" }) =>
+    request<StaffUser>("/users", { method: "POST", body: JSON.stringify(input) }),
+  setUserActive: (id: string, isActive: boolean) =>
+    request<StaffUser>(`/users/${id}/active`, { method: "PATCH", body: JSON.stringify({ isActive }) }),
+
+  listAuditEvents: () => request<AuditEvent[]>("/audit-events"),
 };

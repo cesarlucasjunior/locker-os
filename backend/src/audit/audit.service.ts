@@ -81,6 +81,17 @@ export class AuditService {
     });
   }
 
+  findAll(filters: { entityType?: string; eventType?: string }) {
+    return this.prisma.auditEvent.findMany({
+      where: {
+        tenantId: this.tenantContext.requireTenantId(),
+        ...filters,
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+  }
+
   private async persist(params: {
     tenantId: string | null;
     actorType: string;

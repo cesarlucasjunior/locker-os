@@ -14,6 +14,7 @@ import { PickupModule } from './pickup/pickup.module';
 import { DeliveryModule } from './delivery/delivery.module';
 import { NotificationModule } from './notification/notification.module';
 import { LeadModule } from './lead/lead.module';
+import { UserModule } from './user/user.module';
 
 @Module({
   imports: [
@@ -36,6 +37,7 @@ import { LeadModule } from './lead/lead.module';
     DeliveryModule,
     NotificationModule,
     LeadModule,
+    UserModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
