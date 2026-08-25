@@ -339,6 +339,21 @@ model Notification {
   @@map("notifications")
 }
 
+// Sem tenantId de propósito: captação pré-venda, ainda não existe tenant.
+model Lead {
+  id            String   @id @default(uuid())
+  name          String
+  company       String
+  email         String
+  whatsapp      String
+  lockerCount   Int?     @map("locker_count")
+  operationType String   @map("operation_type")
+  message       String?
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("leads")
+}
+
 model AuditEvent {
   id         String   @id @default(uuid())
   tenantId   String?  @map("tenant_id")

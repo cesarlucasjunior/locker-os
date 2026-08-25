@@ -220,9 +220,8 @@ describe('Delivery + allocation + pickup token (e2e)', () => {
       .post(`/api/v1/deliveries/${delivery.id}/mark-stored`)
       .set('Authorization', `Bearer ${tokenA}`)
       .expect(201);
-    const original = (
-      storeRes.body as { pickupToken: { token: string } }
-    ).pickupToken;
+    const original = (storeRes.body as { pickupToken: { token: string } })
+      .pickupToken;
 
     // O link original funciona antes de regenerar.
     await request(app.getHttpServer())
@@ -233,9 +232,8 @@ describe('Delivery + allocation + pickup token (e2e)', () => {
       .post(`/api/v1/deliveries/${delivery.id}/regenerate-pickup-link`)
       .set('Authorization', `Bearer ${tokenA}`)
       .expect(201);
-    const regenerated = (
-      regenRes.body as { pickupToken: { token: string } }
-    ).pickupToken;
+    const regenerated = (regenRes.body as { pickupToken: { token: string } })
+      .pickupToken;
     expect(regenerated.token).not.toBe(original.token);
 
     // Link antigo para de funcionar (revogado); link novo funciona.

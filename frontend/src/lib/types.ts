@@ -14,6 +14,18 @@ export interface Tenant {
   createdAt: string;
 }
 
+export interface Lead {
+  id: string;
+  name: string;
+  company: string;
+  email: string;
+  whatsapp: string;
+  lockerCount: number | null;
+  operationType: string;
+  message: string | null;
+  createdAt: string;
+}
+
 export interface Condominium {
   id: string;
   name: string;

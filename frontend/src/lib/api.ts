@@ -4,6 +4,7 @@ import type {
   Compartment,
   Condominium,
   Delivery,
+  Lead,
   Locker,
   LockerWithCompartments,
   MarkStoredResult,
@@ -149,6 +150,18 @@ export const api = {
       { method: "POST" },
     ),
   cancelDelivery: (id: string) => request<Delivery>(`/deliveries/${id}/cancel`, { method: "POST" }),
+
+  listLeads: () => request<Lead[]>("/leads"),
+
+  createLead: (input: {
+    name: string;
+    company: string;
+    email: string;
+    whatsapp: string;
+    lockerCount?: number;
+    operationType: string;
+    message?: string;
+  }) => request<{ id: string }>("/leads", { method: "POST", body: JSON.stringify(input) }),
 
   previewPickup: (token: string) =>
     request<{ condominiumName: string; compartmentCode: string | null; deliveryStatus: string }>(
