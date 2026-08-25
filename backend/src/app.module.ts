@@ -5,6 +5,9 @@ import { APP_GUARD } from '@nestjs/core';
 import { CommonModule } from './common/common.module';
 import { TenantModule } from './tenant/tenant.module';
 import { AuthModule } from './auth/auth.module';
+import { CondominiumModule } from './condominium/condominium.module';
+import { ResidentModule } from './resident/resident.module';
+import { LockerModule } from './locker/locker.module';
 
 @Module({
   imports: [
@@ -13,6 +16,9 @@ import { AuthModule } from './auth/auth.module';
     CommonModule,
     TenantModule,
     AuthModule,
+    CondominiumModule,
+    ResidentModule,
+    LockerModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
