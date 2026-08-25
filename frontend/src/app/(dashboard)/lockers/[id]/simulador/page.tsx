@@ -92,6 +92,19 @@ export default function LockerSimulatorPage({ params }: { params: Promise<{ id: 
     }
   }
 
+  async function handleRegenerateLink(deliveryId: string) {
+    setBusyCompartmentId(deliveryId);
+    setError(null);
+    try {
+      const result = await api.regeneratePickupLink(deliveryId);
+      setTokensByDelivery((prev) => ({ ...prev, [deliveryId]: result.pickupToken.token }));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Erro ao gerar novo link.");
+    } finally {
+      setBusyCompartmentId(null);
+    }
+  }
+
   async function handleSimulatePickup(deliveryId: string) {
     const token = tokensByDelivery[deliveryId];
     if (!token) return;
@@ -156,6 +169,7 @@ export default function LockerSimulatorPage({ params }: { params: Promise<{ id: 
             onOpenForStoring={() => void handleOpenForStoring(c.id)}
             onConfirmStored={(deliveryId) => void handleConfirmStored(deliveryId)}
             onSimulatePickup={(deliveryId) => void handleSimulatePickup(deliveryId)}
+            onRegenerateLink={(deliveryId) => void handleRegenerateLink(deliveryId)}
           />
         ))}
       </div>
@@ -172,6 +186,7 @@ function DoorCell({
   onOpenForStoring,
   onConfirmStored,
   onSimulatePickup,
+  onRegenerateLink,
 }: {
   compartment: Compartment;
   delivery: Delivery | undefined;
@@ -181,6 +196,7 @@ function DoorCell({
   onOpenForStoring: () => void;
   onConfirmStored: (deliveryId: string) => void;
   onSimulatePickup: (deliveryId: string) => void;
+  onRegenerateLink: (deliveryId: string) => void;
 }) {
   const isOpen = compartment.status === "OPEN";
   const hasPackage = compartment.status === "OCCUPIED" || (isOpen && delivery?.status !== "ALLOCATED");
@@ -243,10 +259,15 @@ function DoorCell({
         </button>
       )}
 
-      {compartment.status === "OCCUPIED" && delivery && !hasToken && (
-        <span className="text-center text-[10px] text-zinc-400">
-          sem token nesta sessão — use o link real
-        </span>
+      {lockerOnline && compartment.status === "OCCUPIED" && delivery && !hasToken && (
+        <button
+          onClick={() => onRegenerateLink(delivery.id)}
+          disabled={busy}
+          className="w-full rounded border border-zinc-300 px-2 py-1 text-[11px] hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+          title="Sem token nesta sessão (ex: página recarregada) — gera um novo link, revogando o antigo"
+        >
+          {busy ? "Gerando..." : "🔗 Gerar novo link"}
+        </button>
       )}
     </div>
   );

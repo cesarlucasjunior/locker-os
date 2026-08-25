@@ -2,8 +2,14 @@ import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { OnEvent } from '@nestjs/event-emitter';
 import { PrismaService } from '../common/prisma/prisma.service';
-import { DELIVERY_STORED_EVENT } from '../delivery/delivery-events';
-import type { DeliveryStoredEvent } from '../delivery/delivery-events';
+import {
+  DELIVERY_STORED_EVENT,
+  PICKUP_LINK_REGENERATED_EVENT,
+} from '../delivery/delivery-events';
+import type {
+  DeliveryStoredEvent,
+  PickupLinkRegeneratedEvent,
+} from '../delivery/delivery-events';
 import {
   DELIVERY_PICKED_UP_EVENT,
   PICKUP_FAILED_EVENT,
@@ -42,6 +48,20 @@ export class NotificationEventListenerService {
     }
   }
 
+  @OnEvent(PICKUP_LINK_REGENERATED_EVENT)
+  async handlePickupLinkRegenerated(
+    event: PickupLinkRegeneratedEvent,
+  ): Promise<void> {
+    try {
+      await this.onPickupLinkRegenerated(event);
+    } catch (error) {
+      this.logger.error(
+        `Falha reagindo a ${PICKUP_LINK_REGENERATED_EVENT}`,
+        error,
+      );
+    }
+  }
+
   @OnEvent(DELIVERY_PICKED_UP_EVENT)
   async handleDeliveryPickedUp(event: DeliveryPickedUpEvent): Promise<void> {
     try {
@@ -74,6 +94,24 @@ export class NotificationEventListenerService {
       residentName: delivery.resident.name,
       condominiumName: delivery.condominium.name,
       compartmentCode: delivery.compartment?.code ?? '',
+      pickupUrl: buildPickupUrl(this.config, event.pickupToken),
+    });
+  }
+
+  private async onPickupLinkRegenerated(
+    event: PickupLinkRegeneratedEvent,
+  ): Promise<void> {
+    const delivery = await this.prisma.delivery.findUniqueOrThrow({
+      where: { id: event.deliveryId },
+      include: { resident: true },
+    });
+
+    await this.notificationService.notifyPickupReminder({
+      deliveryId: delivery.id,
+      tenantId: delivery.tenantId,
+      residentId: delivery.residentId,
+      residentPhone: delivery.resident.phone,
+      residentName: delivery.resident.name,
       pickupUrl: buildPickupUrl(this.config, event.pickupToken),
     });
   }

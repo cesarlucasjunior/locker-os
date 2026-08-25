@@ -11,14 +11,22 @@ import { PickupTokenService } from '../pickup/pickup-token.service';
 import { AuditService } from '../audit/audit.service';
 import { CreateDeliveryDto } from './dto/create-delivery.dto';
 import { compatibleSizes } from './compatible-sizes.util';
-import { DELIVERY_STORED_EVENT } from './delivery-events';
-import type { DeliveryStoredEvent } from './delivery-events';
+import {
+  DELIVERY_STORED_EVENT,
+  PICKUP_LINK_REGENERATED_EVENT,
+} from './delivery-events';
+import type {
+  DeliveryStoredEvent,
+  PickupLinkRegeneratedEvent,
+} from './delivery-events';
 
 const CANCELLABLE_STATUSES: DeliveryStatus[] = [
   'CREATED',
   'ALLOCATED',
   'STORED',
 ];
+
+const REGENERATABLE_STATUSES: DeliveryStatus[] = ['STORED', 'PICKUP_PENDING'];
 
 @Injectable()
 export class DeliveryService {
@@ -156,6 +164,36 @@ export class DeliveryService {
     } satisfies DeliveryStoredEvent);
 
     return { delivery: updated, pickupToken };
+  }
+
+  /**
+   * Gera um novo link de retirada pra uma entrega que já está STORED (ou
+   * PICKUP_PENDING) e cujo link original se perdeu — o token bruto nunca é
+   * recuperável depois de emitido (só o hash é persistido), então perder o
+   * link significa precisar de um novo, não recuperar o antigo.
+   */
+  async regeneratePickupLink(id: string) {
+    const delivery = await this.findOne(id);
+    if (!REGENERATABLE_STATUSES.includes(delivery.status)) {
+      throw new ConflictException(
+        `Entrega no status ${delivery.status} não tem link de retirada pra regenerar.`,
+      );
+    }
+
+    const pickupToken = await this.pickupTokenService.generateForDelivery(id);
+
+    await this.auditService.record('PICKUP_LINK_GENERATED', 'Delivery', id, {
+      expiresAt: pickupToken.expiresAt,
+      regenerated: true,
+    });
+
+    this.eventEmitter.emit(PICKUP_LINK_REGENERATED_EVENT, {
+      deliveryId: id,
+      tenantId: delivery.tenantId,
+      pickupToken: pickupToken.token,
+    } satisfies PickupLinkRegeneratedEvent);
+
+    return { pickupToken };
   }
 
   async cancel(id: string) {

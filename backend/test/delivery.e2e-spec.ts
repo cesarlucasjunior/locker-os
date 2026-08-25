@@ -198,6 +198,61 @@ describe('Delivery + allocation + pickup token (e2e)', () => {
     expect(tokenRow!.revokedAt).toBeNull();
   });
 
+  it('regenerar link de pickup: revoga o antigo, emite um novo, exige STORED/PICKUP_PENDING', async () => {
+    const { residentId } = await setupCondoWithLocker(tokenA, [
+      { code: '01', size: 'M' },
+    ]);
+
+    const createRes = await request(app.getHttpServer())
+      .post('/api/v1/deliveries')
+      .set('Authorization', `Bearer ${tokenA}`)
+      .send({ residentId, size: 'M' })
+      .expect(201);
+    const delivery = createRes.body as DeliveryResponse;
+
+    // Sem link de retirada ainda gerado (ALLOCATED) — regenerar não faz sentido.
+    await request(app.getHttpServer())
+      .post(`/api/v1/deliveries/${delivery.id}/regenerate-pickup-link`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(409);
+
+    const storeRes = await request(app.getHttpServer())
+      .post(`/api/v1/deliveries/${delivery.id}/mark-stored`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(201);
+    const original = (
+      storeRes.body as { pickupToken: { token: string } }
+    ).pickupToken;
+
+    // O link original funciona antes de regenerar.
+    await request(app.getHttpServer())
+      .get(`/api/v1/pickup/${original.token}`)
+      .expect(200);
+
+    const regenRes = await request(app.getHttpServer())
+      .post(`/api/v1/deliveries/${delivery.id}/regenerate-pickup-link`)
+      .set('Authorization', `Bearer ${tokenA}`)
+      .expect(201);
+    const regenerated = (
+      regenRes.body as { pickupToken: { token: string } }
+    ).pickupToken;
+    expect(regenerated.token).not.toBe(original.token);
+
+    // Link antigo para de funcionar (revogado); link novo funciona.
+    await request(app.getHttpServer())
+      .get(`/api/v1/pickup/${original.token}`)
+      .expect(404);
+    await request(app.getHttpServer())
+      .get(`/api/v1/pickup/${regenerated.token}`)
+      .expect(200);
+
+    // Só um token ativo por entrega.
+    const activeTokens = await prisma.pickupToken.findMany({
+      where: { deliveryId: delivery.id, revokedAt: null },
+    });
+    expect(activeTokens).toHaveLength(1);
+  });
+
   it('sem compartimento compatível disponível: entrega fica FAILED', async () => {
     const { residentId } = await setupCondoWithLocker(tokenA, [
       { code: '01', size: 'S' },

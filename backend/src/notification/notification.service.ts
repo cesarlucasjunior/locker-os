@@ -44,6 +44,19 @@ export class NotificationService {
     await this.persist(notificationId, ctx, 'DELIVERY_AVAILABLE', result);
   }
 
+  async notifyPickupReminder(
+    ctx: RecipientContext & { pickupUrl: string },
+  ): Promise<void> {
+    const notificationId = randomUUID();
+    const result = await this.gateway.sendPickupReminder({
+      notificationId,
+      residentPhone: ctx.residentPhone,
+      residentName: ctx.residentName,
+      pickupUrl: ctx.pickupUrl,
+    });
+    await this.persist(notificationId, ctx, 'PICKUP_REMINDER', result);
+  }
+
   async notifyPickupConfirmation(ctx: RecipientContext): Promise<void> {
     const notificationId = randomUUID();
     const result = await this.gateway.sendPickupConfirmation({

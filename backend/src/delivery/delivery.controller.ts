@@ -35,6 +35,12 @@ export class DeliveryController {
   }
 
   @Roles('TENANT_ADMIN', 'OPERATOR')
+  @Post(':id/regenerate-pickup-link')
+  regeneratePickupLink(@Param('id') id: string) {
+    return this.deliveryService.regeneratePickupLink(id);
+  }
+
+  @Roles('TENANT_ADMIN', 'OPERATOR')
   @Post(':id/cancel')
   cancel(@Param('id') id: string) {
     return this.deliveryService.cancel(id);

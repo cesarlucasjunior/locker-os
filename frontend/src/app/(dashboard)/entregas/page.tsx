@@ -69,18 +69,32 @@ export default function EntregasPage() {
     }
   }
 
+  function buildPickupLink(token: string): string {
+    return NEXT_PUBLIC_FRONTEND_URL ? `${NEXT_PUBLIC_FRONTEND_URL}/pickup/${token}` : `pickup token: ${token}`;
+  }
+
   async function handleMarkStored(id: string) {
     setBusyId(id);
     setPickupLink(null);
     try {
       const result = await api.markStored(id);
-      const link = NEXT_PUBLIC_FRONTEND_URL
-        ? `${NEXT_PUBLIC_FRONTEND_URL}/pickup/${result.pickupToken.token}`
-        : `pickup token: ${result.pickupToken.token}`;
-      setPickupLink(link);
+      setPickupLink(buildPickupLink(result.pickupToken.token));
       reload();
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Erro ao marcar como armazenada.");
+    } finally {
+      setBusyId(null);
+    }
+  }
+
+  async function handleRegenerateLink(id: string) {
+    setBusyId(id);
+    setPickupLink(null);
+    try {
+      const result = await api.regeneratePickupLink(id);
+      setPickupLink(buildPickupLink(result.pickupToken.token));
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Erro ao gerar novo link.");
     } finally {
       setBusyId(null);
     }
@@ -205,6 +219,15 @@ export default function EntregasPage() {
                     className="rounded border border-zinc-300 px-3 py-1 text-xs hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
                   >
                     Marcar armazenada
+                  </button>
+                )}
+                {["STORED", "PICKUP_PENDING"].includes(d.status) && (
+                  <button
+                    onClick={() => void handleRegenerateLink(d.id)}
+                    disabled={busyId === d.id}
+                    className="rounded border border-zinc-300 px-3 py-1 text-xs hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+                  >
+                    Gerar novo link
                   </button>
                 )}
                 {["CREATED", "ALLOCATED", "STORED"].includes(d.status) && (

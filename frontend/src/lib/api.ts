@@ -143,6 +143,11 @@ export const api = {
     request<Delivery>("/deliveries", { method: "POST", body: JSON.stringify(input) }),
   markStored: (id: string) =>
     request<MarkStoredResult>(`/deliveries/${id}/mark-stored`, { method: "POST" }),
+  regeneratePickupLink: (id: string) =>
+    request<{ pickupToken: { token: string; expiresAt: string } }>(
+      `/deliveries/${id}/regenerate-pickup-link`,
+      { method: "POST" },
+    ),
   cancelDelivery: (id: string) => request<Delivery>(`/deliveries/${id}/cancel`, { method: "POST" }),
 
   previewPickup: (token: string) =>
