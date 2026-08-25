@@ -78,7 +78,7 @@ export default function LandingPage() {
             </Link>
             <a
               href="#contato"
-              className="rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-4 py-2 text-sm font-medium text-zinc-950 hover:opacity-90"
+              className="rounded-full bg-gradient-to-r from-zinc-200 to-white px-4 py-2 text-sm font-medium text-zinc-950 hover:opacity-90"
             >
               Falar com a gente
             </a>
@@ -92,12 +92,12 @@ export default function LandingPage() {
           className="pointer-events-none absolute inset-0 -z-10 opacity-40"
           style={{
             background:
-              "radial-gradient(600px circle at 50% 0%, rgba(59,130,246,0.25), transparent 70%)",
+              "radial-gradient(600px circle at 50% 0%, rgba(255,255,255,0.12), transparent 70%)",
           }}
         />
         <h1 className="mx-auto max-w-3xl text-5xl font-semibold tracking-tight sm:text-7xl">
           Seu locker.{" "}
-          <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
+          <span className="bg-gradient-to-r from-zinc-300 via-white to-zinc-400 bg-clip-text text-transparent">
             Nosso cérebro.
           </span>
         </h1>
@@ -108,7 +108,7 @@ export default function LandingPage() {
         <div className="mt-10 flex justify-center gap-3">
           <a
             href="#contato"
-            className="rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-7 py-3 text-sm font-semibold text-zinc-950 hover:opacity-90"
+            className="rounded-full bg-gradient-to-r from-zinc-200 to-white px-7 py-3 text-sm font-semibold text-zinc-950 hover:opacity-90"
           >
             Conhecer a plataforma
           </a>
@@ -129,10 +129,10 @@ export default function LandingPage() {
             Cinco passos, nenhum deles manual pra você.
           </p>
           <div className="relative mt-16 flex flex-wrap items-start justify-center gap-x-4 gap-y-10">
-            <div className="absolute left-[10%] right-[10%] top-8 hidden h-px bg-gradient-to-r from-blue-500/0 via-blue-400/60 to-cyan-300/0 sm:block" />
+            <div className="absolute left-[10%] right-[10%] top-8 hidden h-px bg-gradient-to-r from-white/0 via-white/50 to-white/0 sm:block" />
             {FLOW_STEPS.map((step) => (
               <div key={step.label} className="flex w-32 flex-col items-center text-center">
-                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-blue-400/30 bg-zinc-950 text-2xl shadow-[0_0_20px_rgba(59,130,246,0.35)]">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-white/20 bg-zinc-950 text-2xl shadow-[0_0_20px_rgba(255,255,255,0.15)]">
                   {step.icon}
                 </div>
                 <p className="mt-3 text-xs text-zinc-300">{step.label}</p>
@@ -168,7 +168,7 @@ export default function LandingPage() {
           <ul className="mx-auto mt-10 max-w-xl space-y-3">
             {SECURITY_POINTS.map((point) => (
               <li key={point} className="flex gap-3 text-sm text-zinc-300">
-                <span className="text-cyan-300">✓</span>
+                <span className="text-zinc-300">✓</span>
                 <span>{point}</span>
               </li>
             ))}
@@ -188,7 +188,7 @@ export default function LandingPage() {
               key={plan.name}
               className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent p-6 text-center"
             >
-              <h3 className="font-semibold tracking-wide text-cyan-300">{plan.name}</h3>
+              <h3 className="font-semibold tracking-wide text-zinc-300">{plan.name}</h3>
               <p className="mt-2 text-2xl font-semibold">{plan.limit}</p>
               <p className="mt-2 text-sm text-zinc-400">{plan.note}</p>
             </div>

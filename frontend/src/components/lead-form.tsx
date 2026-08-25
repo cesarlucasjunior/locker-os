@@ -12,7 +12,7 @@ const OPERATION_TYPES = [
 ];
 
 const inputClass =
-  "w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-blue-400/50 focus:outline-none";
+  "w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-500 focus:border-white/40 focus:outline-none";
 
 export function LeadForm() {
   const [name, setName] = useState("");
@@ -121,7 +121,7 @@ export function LeadForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:opacity-90 disabled:opacity-50 sm:col-span-2"
+        className="rounded-full bg-gradient-to-r from-zinc-200 to-white px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:opacity-90 disabled:opacity-50 sm:col-span-2"
       >
         {submitting ? "Enviando..." : "Falar com a gente"}
       </button>
