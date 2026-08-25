@@ -193,6 +193,7 @@ export default function EntregasPage() {
             <li key={d.id} className="flex items-center justify-between px-4 py-3 text-sm">
               <div className="flex items-center gap-3">
                 <span className={`rounded px-2 py-0.5 text-xs ${STATUS_COLORS[d.status] ?? ""}`}>{d.status}</span>
+                {d.resident && <span className="text-zinc-700 dark:text-zinc-300">{d.resident.name}</span>}
                 <span className="text-zinc-500">{d.size}</span>
                 <span className="text-zinc-400">{new Date(d.createdAt).toLocaleString("pt-BR")}</span>
               </div>

@@ -10,8 +10,11 @@ import {
   OpenCompartmentResult,
 } from './hardware-gateway.interface';
 
-const DOOR_OPEN_DELAY_MS = 300;
-const DOOR_CLOSE_DELAY_MS = 300;
+// Mais lento que o mínimo técnico de propósito: dá tempo de ver a porta
+// abrindo/fechando num demo/piloto visual, em vez de piscar rápido demais
+// pra alguém acompanhar.
+const DOOR_OPEN_DELAY_MS = 1200;
+const DOOR_CLOSE_DELAY_MS = 1200;
 
 function delay(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));

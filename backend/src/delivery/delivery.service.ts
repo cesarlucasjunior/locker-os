@@ -107,6 +107,7 @@ export class DeliveryService {
   }) {
     return this.prisma.delivery.findMany({
       where: { tenantId: this.tenantContext.requireTenantId(), ...filters },
+      include: { resident: { select: { name: true } } },
       orderBy: { createdAt: 'desc' },
     });
   }
@@ -114,6 +115,7 @@ export class DeliveryService {
   async findOne(id: string) {
     const delivery = await this.prisma.delivery.findFirst({
       where: { id, tenantId: this.tenantContext.requireTenantId() },
+      include: { resident: { select: { name: true } } },
     });
     if (!delivery) {
       throw new NotFoundException('Entrega não encontrada.');

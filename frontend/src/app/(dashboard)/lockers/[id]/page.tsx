@@ -1,6 +1,7 @@
 "use client";
 
 import { use, useEffect, useState } from "react";
+import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
 import type { CompartmentSize, LockerWithCompartments } from "@/lib/types";
 
@@ -74,6 +75,12 @@ export default function LockerDetailPage({ params }: { params: Promise<{ id: str
         >
           {locker.status}
         </span>
+        <Link
+          href={`/lockers/${id}/simulador`}
+          className="ml-auto rounded border border-zinc-300 px-3 py-1 text-xs hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+        >
+          🚪 Simulação visual
+        </Link>
       </div>
       {locker.status === "OFFLINE" && (
         <p className="mb-4 text-xs text-zinc-500">

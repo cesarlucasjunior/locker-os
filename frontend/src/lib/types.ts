@@ -85,6 +85,7 @@ export interface Delivery {
   condominiumId: string;
   unitId: string;
   residentId: string;
+  resident?: { name: string };
   compartmentId: string | null;
   size: CompartmentSize;
   description: string | null;

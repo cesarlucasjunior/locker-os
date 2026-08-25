@@ -18,7 +18,12 @@ import { NotificationModule } from './notification/notification.module';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     EventEmitterModule.forRoot(),
-    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 60 }]),
+    // Default genérico pra endpoints comuns (CRUD do dashboard) — não é o
+    // controle de segurança real, só um freio contra uso descontrolado.
+    // Rotas sensíveis (auth, pickup) têm seus próprios @Throttle() mais
+    // restritos, que são a proteção que importa de verdade contra brute
+    // force/enumeração.
+    ThrottlerModule.forRoot([{ ttl: 60_000, limit: 600 }]),
     CommonModule,
     TenantModule,
     AuthModule,
