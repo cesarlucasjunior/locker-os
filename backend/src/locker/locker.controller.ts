@@ -75,4 +75,10 @@ export class LockerController {
   removeCompartment(@Param('id') id: string) {
     return this.lockerService.removeCompartment(id);
   }
+
+  @Roles('TENANT_ADMIN', 'OPERATOR')
+  @Post('compartments/:id/open')
+  openCompartment(@Param('id') id: string) {
+    return this.lockerService.openCompartment(id);
+  }
 }

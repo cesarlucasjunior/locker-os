@@ -141,8 +141,10 @@ model Locker {
   createdAt     DateTime     @default(now()) @map("created_at")
   updatedAt     DateTime     @updatedAt @map("updated_at")
 
-  condominium  Condominium   @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
-  compartments Compartment[]
+  condominium      Condominium       @relation(fields: [condominiumId], references: [id], onDelete: Cascade)
+  compartments     Compartment[]
+  hardwareCommands HardwareCommand[]
+  hardwareEvents   HardwareEvent[]
 
   @@map("lockers")
 }
@@ -156,8 +158,10 @@ model Compartment {
   createdAt DateTime          @default(now()) @map("created_at")
   updatedAt DateTime          @updatedAt @map("updated_at")
 
-  locker     Locker     @relation(fields: [lockerId], references: [id], onDelete: Cascade)
-  deliveries Delivery[]
+  locker           Locker            @relation(fields: [lockerId], references: [id], onDelete: Cascade)
+  deliveries       Delivery[]
+  hardwareCommands HardwareCommand[]
+  hardwareEvents   HardwareEvent[]
 
   @@unique([lockerId, code])
   @@map("compartments")
@@ -212,6 +216,56 @@ model PickupToken {
   delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
 
   @@map("pickup_tokens")
+}
+
+enum HardwareCommandType {
+  OPEN_COMPARTMENT
+}
+
+enum HardwareCommandStatus {
+  SENT
+  FAILED
+}
+
+model HardwareCommand {
+  id            String                @id @default(uuid())
+  commandId     String                @unique @map("command_id")
+  tenantId      String                @map("tenant_id")
+  lockerId      String                @map("locker_id")
+  compartmentId String                @map("compartment_id")
+  type          HardwareCommandType   @default(OPEN_COMPARTMENT)
+  status        HardwareCommandStatus
+  reason        String?
+  issuedAt      DateTime              @default(now()) @map("issued_at")
+
+  locker      Locker      @relation(fields: [lockerId], references: [id])
+  compartment Compartment @relation(fields: [compartmentId], references: [id])
+
+  @@map("hardware_commands")
+}
+
+enum HardwareEventType {
+  DOOR_OPENED
+  DOOR_CLOSED
+  ONLINE
+  OFFLINE
+}
+
+model HardwareEvent {
+  id            String            @id @default(uuid())
+  eventId       String            @unique @map("event_id")
+  tenantId      String            @map("tenant_id")
+  lockerId      String            @map("locker_id")
+  compartmentId String?           @map("compartment_id")
+  type          HardwareEventType
+  payload       Json?
+  receivedAt    DateTime          @default(now()) @map("received_at")
+  processedAt   DateTime?         @map("processed_at")
+
+  locker      Locker       @relation(fields: [lockerId], references: [id])
+  compartment Compartment? @relation(fields: [compartmentId], references: [id])
+
+  @@map("hardware_events")
 }
 
 model AuditEvent {

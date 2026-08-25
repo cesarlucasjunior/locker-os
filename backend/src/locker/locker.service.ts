@@ -1,11 +1,15 @@
 import {
   ConflictException,
+  Inject,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { TenantContext } from '../tenant/tenant-context';
 import { CondominiumService } from '../condominium/condominium.service';
+import { HARDWARE_GATEWAY } from '../hardware/hardware-gateway.interface';
+import type { HardwareGateway } from '../hardware/hardware-gateway.interface';
 import { CreateLockerDto } from './dto/create-locker.dto';
 import { UpdateLockerDto } from './dto/update-locker.dto';
 import { CreateCompartmentDto } from './dto/create-compartment.dto';
@@ -17,6 +21,7 @@ export class LockerService {
     private readonly prisma: PrismaService,
     private readonly tenantContext: TenantContext,
     private readonly condominiumService: CondominiumService,
+    @Inject(HARDWARE_GATEWAY) private readonly hardwareGateway: HardwareGateway,
   ) {}
 
   async createLocker(dto: CreateLockerDto) {
@@ -96,5 +101,20 @@ export class LockerService {
   async removeCompartment(id: string) {
     await this.findCompartment(id);
     await this.prisma.compartment.delete({ where: { id } });
+  }
+
+  /**
+   * Abertura manual por um operador (manutenção, resgate de pacote etc.) —
+   * não é o fluxo de retirada do morador, que passa pelo pickup flow (Fase 6)
+   * e usa este mesmo gateway com seu próprio commandId.
+   */
+  async openCompartment(compartmentId: string) {
+    const compartment = await this.findCompartment(compartmentId);
+    return this.hardwareGateway.openCompartment({
+      tenantId: this.tenantContext.requireTenantId(),
+      lockerId: compartment.lockerId,
+      compartmentId: compartment.id,
+      commandId: randomUUID(),
+    });
   }
 }
