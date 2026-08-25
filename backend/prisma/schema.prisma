@@ -123,7 +123,8 @@ model Resident {
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
-  unit Unit @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  unit       Unit       @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  deliveries Delivery[]
 
   @@map("residents")
 }
@@ -155,8 +156,75 @@ model Compartment {
   createdAt DateTime          @default(now()) @map("created_at")
   updatedAt DateTime          @updatedAt @map("updated_at")
 
-  locker Locker @relation(fields: [lockerId], references: [id], onDelete: Cascade)
+  locker     Locker     @relation(fields: [lockerId], references: [id], onDelete: Cascade)
+  deliveries Delivery[]
 
   @@unique([lockerId, code])
   @@map("compartments")
+}
+
+enum DeliveryStatus {
+  CREATED
+  ALLOCATING
+  ALLOCATED
+  WAITING_DEPOSIT
+  STORED
+  NOTIFIED
+  PICKUP_PENDING
+  PICKED_UP
+  EXPIRED
+  CANCELLED
+  FAILED
+}
+
+model Delivery {
+  id            String          @id @default(uuid())
+  tenantId      String          @map("tenant_id")
+  condominiumId String          @map("condominium_id")
+  unitId        String          @map("unit_id")
+  residentId    String          @map("resident_id")
+  compartmentId String?         @map("compartment_id")
+  size          CompartmentSize
+  description   String?
+  status        DeliveryStatus  @default(CREATED)
+  allocatedAt   DateTime?       @map("allocated_at")
+  storedAt      DateTime?       @map("stored_at")
+  pickedUpAt    DateTime?       @map("picked_up_at")
+  cancelledAt   DateTime?       @map("cancelled_at")
+  createdAt     DateTime        @default(now()) @map("created_at")
+  updatedAt     DateTime        @updatedAt @map("updated_at")
+
+  resident     Resident      @relation(fields: [residentId], references: [id])
+  compartment  Compartment?  @relation(fields: [compartmentId], references: [id])
+  pickupTokens PickupToken[]
+
+  @@map("deliveries")
+}
+
+model PickupToken {
+  id         String    @id @default(uuid())
+  deliveryId String    @map("delivery_id")
+  tokenHash  String    @unique @map("token_hash")
+  expiresAt  DateTime  @map("expires_at")
+  revokedAt  DateTime? @map("revoked_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+
+  @@map("pickup_tokens")
+}
+
+model AuditEvent {
+  id         String   @id @default(uuid())
+  tenantId   String?  @map("tenant_id")
+  actorType  String   @map("actor_type")
+  actorId    String?  @map("actor_id")
+  eventType  String   @map("event_type")
+  entityType String   @map("entity_type")
+  entityId   String   @map("entity_id")
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  @@index([tenantId, entityType, entityId])
+  @@map("audit_events")
 }

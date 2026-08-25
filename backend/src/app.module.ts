@@ -8,6 +8,9 @@ import { AuthModule } from './auth/auth.module';
 import { CondominiumModule } from './condominium/condominium.module';
 import { ResidentModule } from './resident/resident.module';
 import { LockerModule } from './locker/locker.module';
+import { AuditModule } from './audit/audit.module';
+import { PickupModule } from './pickup/pickup.module';
+import { DeliveryModule } from './delivery/delivery.module';
 
 @Module({
   imports: [
@@ -16,9 +19,12 @@ import { LockerModule } from './locker/locker.module';
     CommonModule,
     TenantModule,
     AuthModule,
+    AuditModule,
     CondominiumModule,
     ResidentModule,
     LockerModule,
+    PickupModule,
+    DeliveryModule,
   ],
   providers: [{ provide: APP_GUARD, useClass: ThrottlerGuard }],
 })
