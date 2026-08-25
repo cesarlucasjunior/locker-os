@@ -4,92 +4,81 @@ import { LeadForm } from "@/components/lead-form";
 const PILLARS = [
   {
     icon: "🔌",
-    title: "Hardware agnostic",
-    text: "Qualquer fabricante integra seu locker à Núcleo. O domínio nunca conhece protocolo, marca ou fabricante — só uma interface.",
+    title: "Funciona com qualquer locker",
+    text: "Não importa o fabricante do seu equipamento — a Núcleo se conecta e assume o controle inteligente.",
   },
   {
     icon: "💬",
-    title: "WhatsApp-first",
-    text: "O morador não instala aplicativo, não cria conta, não digita código. Recebe uma mensagem e clica em um botão.",
+    title: "Tudo pelo WhatsApp",
+    text: "Seu morador recebe uma mensagem, aperta um botão e retira a encomenda. Sem baixar aplicativo, sem aprender nada novo.",
   },
   {
     icon: "🔗",
-    title: "API-first",
-    text: "Fabricantes, operadores e sistemas externos se integram através de APIs bem definidas, não de integrações sob medida.",
+    title: "Fácil de conectar",
+    text: "Sua equipe e seus sistemas se conectam à Núcleo sem dor de cabeça técnica nem projeto meses a fio.",
   },
 ];
 
 const FLOW_STEPS = [
-  "Entrega chega",
-  "Núcleo aloca o compartimento",
-  "Encomenda armazenada",
-  "WhatsApp: \"📦 Chegou\"",
-  "Morador clica em retirar",
-  "Núcleo autoriza",
-  "Hardware abre",
-  "Compartimento livre de novo",
+  { icon: "📦", label: "Entrega chega" },
+  { icon: "🧠", label: "Núcleo escolhe o compartimento certo" },
+  { icon: "💬", label: "Morador recebe aviso no WhatsApp" },
+  { icon: "👆", label: "Um toque autoriza a retirada" },
+  { icon: "🔓", label: "Locker abre sozinho" },
 ];
 
 const SECURITY_POINTS = [
-  "Isolamento multi-tenant real — todo dado é filtrado pelo tenant do contexto autenticado, nunca por um campo enviado pelo cliente.",
-  "Token de retirada com hash — o valor bruto nunca fica salvo em texto puro, só existe até a notificação ser enviada.",
-  "Autorização em duas camadas — o link do WhatsApp valida o token, mas quem decide abrir o locker é sempre o backend, nunca o link em si.",
-  "Comandos e eventos de hardware idempotentes — reenvio ou duplicidade nunca abre o locker duas vezes.",
-  "Toda ação crítica é auditada — quem, quando, o quê, sem guardar dado sensível em texto puro.",
+  "Cada empresa enxerga só os dados da própria operação — total separação entre clientes.",
+  "O link de retirada não pode ser reutilizado nem forjado por outra pessoa.",
+  "O WhatsApp nunca fala direto com o locker: quem decide abrir é sempre a Núcleo.",
+  "Um comando de abertura nunca é executado duas vezes por engano ou falha de rede.",
+  "Toda abertura fica registrada — sempre dá pra saber quem, quando e o quê.",
 ];
 
 const PLANS = [
-  { name: "STARTER", limit: "até 3 lockers", note: "Para validar a operação" },
-  { name: "PRO", limit: "até 20 lockers", note: "Para operação em escala" },
-  { name: "ENTERPRISE", limit: "sob medida", note: "Para grandes operadores e fabricantes" },
+  { name: "Starter", limit: "até 3 lockers", note: "Para começar e validar a operação" },
+  { name: "Pro", limit: "até 20 lockers", note: "Para operações em crescimento" },
+  { name: "Enterprise", limit: "sob medida", note: "Para grandes operadores e fabricantes" },
 ];
 
 const FAQ = [
   {
     q: "O morador precisa instalar um aplicativo?",
-    a: "Não. O fluxo principal é inteiramente pelo WhatsApp — recebe a mensagem, clica no link, retira. Existe um fallback web para quando o WhatsApp não é uma opção.",
+    a: "Não. Ele recebe uma mensagem no WhatsApp, aperta um botão e pronto. Existe também uma opção simples pela internet para quem não estiver com o WhatsApp à mão.",
   },
   {
     q: "Funciona com o locker que eu já tenho?",
-    a: "A Núcleo não fabrica hardware. A camada de integração é uma interface — qualquer fabricante consegue se conectar sem que o resto do sistema mude.",
+    a: "Sim. A Núcleo não fabrica hardware — ela se conecta ao equipamento que você já usa e assume a parte inteligente da operação.",
   },
   {
     q: "Preciso trocar de fabricante para usar a Núcleo?",
-    a: "Não. O objetivo é justamente o contrário: você pode trocar de fabricante no futuro sem reescrever a operação.",
+    a: "Não, e essa é a ideia: no futuro, se você trocar de fabricante, sua operação continua funcionando do mesmo jeito.",
   },
   {
-    q: "Como funciona a segurança da retirada?",
-    a: "O WhatsApp nunca fala direto com o hardware. Todo pedido de abertura passa por validação no backend — token, tenant, status da entrega e status do locker — antes de qualquer comando ser emitido.",
+    q: "É seguro? Alguém pode abrir o locker errado?",
+    a: "Não. Cada abertura passa por uma verificação no nosso sistema antes de acontecer — o WhatsApp é só o mensageiro, quem decide é a Núcleo.",
   },
 ];
 
 export default function LandingPage() {
   return (
-    <main className="flex-1 bg-white text-zinc-900 dark:bg-black dark:text-zinc-50">
-      <header className="sticky top-0 z-10 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-800 dark:bg-black/90">
+    <main className="flex-1 bg-zinc-950 text-zinc-50">
+      <header className="sticky top-0 z-10 border-b border-white/10 bg-zinc-950/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <span className="text-lg font-semibold">Núcleo</span>
-          <nav className="hidden gap-6 text-sm text-zinc-600 sm:flex dark:text-zinc-400">
-            <a href="#como-funciona" className="hover:text-zinc-900 dark:hover:text-zinc-100">
-              Como funciona
-            </a>
-            <a href="#seguranca" className="hover:text-zinc-900 dark:hover:text-zinc-100">
-              Segurança
-            </a>
-            <a href="#planos" className="hover:text-zinc-900 dark:hover:text-zinc-100">
-              Planos
-            </a>
-            <a href="#faq" className="hover:text-zinc-900 dark:hover:text-zinc-100">
-              FAQ
-            </a>
+          <nav className="hidden gap-6 text-sm text-zinc-400 sm:flex">
+            <a href="#como-funciona" className="hover:text-white">Como funciona</a>
+            <a href="#seguranca" className="hover:text-white">Segurança</a>
+            <a href="#planos" className="hover:text-white">Planos</a>
+            <a href="#faq" className="hover:text-white">Dúvidas</a>
           </nav>
           <div className="flex items-center gap-3">
-            <Link href="/login" className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
+            <Link href="/login" className="text-sm text-zinc-400 hover:text-white">
               Entrar
             </Link>
             <a
               href="#contato"
-              className="rounded bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900"
+              className="rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-4 py-2 text-sm font-medium text-zinc-950 hover:opacity-90"
             >
               Falar com a gente
             </a>
@@ -98,24 +87,34 @@ export default function LandingPage() {
       </header>
 
       {/* Hero */}
-      <section className="mx-auto max-w-4xl px-6 py-24 text-center">
-        <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">
-          Seu locker. <span className="text-zinc-400 dark:text-zinc-600">Nosso cérebro.</span>
+      <section className="relative overflow-hidden px-6 py-28 text-center">
+        <div
+          className="pointer-events-none absolute inset-0 -z-10 opacity-40"
+          style={{
+            background:
+              "radial-gradient(600px circle at 50% 0%, rgba(59,130,246,0.25), transparent 70%)",
+          }}
+        />
+        <h1 className="mx-auto max-w-3xl text-5xl font-semibold tracking-tight sm:text-7xl">
+          Seu locker.{" "}
+          <span className="bg-gradient-to-r from-blue-400 to-cyan-300 bg-clip-text text-transparent">
+            Nosso cérebro.
+          </span>
         </h1>
-        <p className="mx-auto mt-6 max-w-2xl text-lg text-zinc-600 dark:text-zinc-400">
-          Uma plataforma independente de hardware para operar smart lockers, conectar dispositivos
-          e automatizar entregas e retiradas — sem aplicativo, sem login do morador.
+        <p className="mx-auto mt-6 max-w-xl text-lg text-zinc-400">
+          A inteligência que transforma qualquer locker em um sistema automático de entregas —
+          sem aplicativo, sem complicação, sem trocar de equipamento.
         </p>
-        <div className="mt-8 flex justify-center gap-3">
+        <div className="mt-10 flex justify-center gap-3">
           <a
             href="#contato"
-            className="rounded bg-zinc-900 px-6 py-3 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900"
+            className="rounded-full bg-gradient-to-r from-blue-500 to-cyan-400 px-7 py-3 text-sm font-semibold text-zinc-950 hover:opacity-90"
           >
             Conhecer a plataforma
           </a>
           <a
             href="#como-funciona"
-            className="rounded border border-zinc-300 px-6 py-3 text-sm font-medium hover:bg-zinc-50 dark:border-zinc-700 dark:hover:bg-zinc-900"
+            className="rounded-full border border-white/20 px-7 py-3 text-sm font-medium text-zinc-200 hover:bg-white/5"
           >
             Ver como funciona
           </a>
@@ -123,125 +122,109 @@ export default function LandingPage() {
       </section>
 
       {/* Fluxo */}
-      <section className="border-y border-zinc-200 bg-zinc-50 py-16 dark:border-zinc-800 dark:bg-zinc-950">
+      <section id="como-funciona" className="border-y border-white/10 bg-zinc-900/40 py-20">
         <div className="mx-auto max-w-5xl px-6">
-          <div className="flex flex-wrap items-center justify-center gap-3 text-sm font-medium">
-            {["FABRICANTE", "LOCKER", "NÚCLEO", "WHATSAPP", "MORADOR"].map((step, i, arr) => (
-              <div key={step} className="flex items-center gap-3">
-                <span className="rounded-lg border border-zinc-300 bg-white px-4 py-2 dark:border-zinc-700 dark:bg-zinc-900">
-                  {step}
-                </span>
-                {i < arr.length - 1 && <span className="text-zinc-400">→</span>}
+          <h2 className="text-center text-2xl font-semibold sm:text-3xl">Do pacote na porta ao aviso no bolso</h2>
+          <p className="mx-auto mt-3 max-w-md text-center text-sm text-zinc-400">
+            Cinco passos, nenhum deles manual pra você.
+          </p>
+          <div className="relative mt-16 flex flex-wrap items-start justify-center gap-x-4 gap-y-10">
+            <div className="absolute left-[10%] right-[10%] top-8 hidden h-px bg-gradient-to-r from-blue-500/0 via-blue-400/60 to-cyan-300/0 sm:block" />
+            {FLOW_STEPS.map((step) => (
+              <div key={step.label} className="flex w-32 flex-col items-center text-center">
+                <div className="flex h-16 w-16 items-center justify-center rounded-full border border-blue-400/30 bg-zinc-950 text-2xl shadow-[0_0_20px_rgba(59,130,246,0.35)]">
+                  {step.icon}
+                </div>
+                <p className="mt-3 text-xs text-zinc-300">{step.label}</p>
               </div>
             ))}
           </div>
-          <p className="mt-6 text-center text-sm text-zinc-500">
-            Você fabrica o hardware. Nós fornecemos o software que conecta tudo isso.
-          </p>
         </div>
       </section>
 
       {/* Pilares */}
       <section className="mx-auto max-w-6xl px-6 py-20">
-        <div className="grid gap-8 sm:grid-cols-3">
+        <div className="grid gap-6 sm:grid-cols-3">
           {PILLARS.map((p) => (
-            <div key={p.title} className="rounded-lg border border-zinc-200 p-6 dark:border-zinc-800">
+            <div
+              key={p.title}
+              className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent p-6"
+            >
               <span className="text-2xl">{p.icon}</span>
               <h3 className="mt-3 font-semibold">{p.title}</h3>
-              <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{p.text}</p>
+              <p className="mt-2 text-sm text-zinc-400">{p.text}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Como funciona */}
-      <section id="como-funciona" className="border-t border-zinc-200 bg-zinc-50 py-20 dark:border-zinc-800 dark:bg-zinc-950">
-        <div className="mx-auto max-w-4xl px-6">
-          <h2 className="text-center text-2xl font-semibold sm:text-3xl">Como funciona</h2>
-          <p className="mx-auto mt-3 max-w-xl text-center text-sm text-zinc-600 dark:text-zinc-400">
-            O fluxo principal do produto, do momento em que a entrega chega até o compartimento
-            ficar livre de novo.
+      {/* Segurança */}
+      <section id="seguranca" className="border-t border-white/10 bg-zinc-900/40 py-20">
+        <div className="mx-auto max-w-3xl px-6">
+          <h2 className="text-center text-2xl font-semibold sm:text-3xl">Feito pra ser confiável</h2>
+          <p className="mx-auto mt-3 max-w-md text-center text-sm text-zinc-400">
+            O WhatsApp é só o mensageiro. Quem decide abrir um locker é sempre a Núcleo.
           </p>
-          <ol className="mx-auto mt-10 max-w-md space-y-4">
-            {FLOW_STEPS.map((step, i) => (
-              <li key={step} className="flex items-center gap-4">
-                <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-xs font-medium text-white dark:bg-zinc-50 dark:text-zinc-900">
-                  {i + 1}
-                </span>
-                <span className="text-sm text-zinc-700 dark:text-zinc-300">{step}</span>
+          <ul className="mx-auto mt-10 max-w-xl space-y-3">
+            {SECURITY_POINTS.map((point) => (
+              <li key={point} className="flex gap-3 text-sm text-zinc-300">
+                <span className="text-cyan-300">✓</span>
+                <span>{point}</span>
               </li>
             ))}
-          </ol>
+          </ul>
         </div>
       </section>
 
-      {/* Segurança */}
-      <section id="seguranca" className="mx-auto max-w-4xl px-6 py-20">
-        <h2 className="text-center text-2xl font-semibold sm:text-3xl">Segurança não é opcional</h2>
-        <p className="mx-auto mt-3 max-w-xl text-center text-sm text-zinc-600 dark:text-zinc-400">
-          O WhatsApp é só o canal. A autoridade que decide abrir um locker é sempre a Núcleo.
+      {/* Planos */}
+      <section id="planos" className="mx-auto max-w-5xl px-6 py-20">
+        <h2 className="text-center text-2xl font-semibold sm:text-3xl">Planos</h2>
+        <p className="mx-auto mt-3 max-w-md text-center text-sm text-zinc-400">
+          Preço sob conversa — cada operação tem um tamanho diferente.
         </p>
-        <ul className="mx-auto mt-10 max-w-2xl space-y-3">
-          {SECURITY_POINTS.map((point) => (
-            <li key={point} className="flex gap-3 text-sm text-zinc-700 dark:text-zinc-300">
-              <span className="text-zinc-400">✓</span>
-              <span>{point}</span>
-            </li>
+        <div className="mt-10 grid gap-6 sm:grid-cols-3">
+          {PLANS.map((plan) => (
+            <div
+              key={plan.name}
+              className="rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent p-6 text-center"
+            >
+              <h3 className="font-semibold tracking-wide text-cyan-300">{plan.name}</h3>
+              <p className="mt-2 text-2xl font-semibold">{plan.limit}</p>
+              <p className="mt-2 text-sm text-zinc-400">{plan.note}</p>
+            </div>
           ))}
-        </ul>
+        </div>
       </section>
 
-      {/* Planos */}
-      <section id="planos" className="border-t border-zinc-200 bg-zinc-50 py-20 dark:border-zinc-800 dark:bg-zinc-950">
-        <div className="mx-auto max-w-5xl px-6">
-          <h2 className="text-center text-2xl font-semibold sm:text-3xl">Planos</h2>
-          <p className="mx-auto mt-3 max-w-xl text-center text-sm text-zinc-600 dark:text-zinc-400">
-            Preço sob conversa — cada operação tem um volume e um contexto diferente.
-          </p>
-          <div className="mt-10 grid gap-6 sm:grid-cols-3">
-            {PLANS.map((plan) => (
-              <div
-                key={plan.name}
-                className="rounded-lg border border-zinc-200 bg-white p-6 text-center dark:border-zinc-800 dark:bg-zinc-950"
-              >
-                <h3 className="font-semibold tracking-wide">{plan.name}</h3>
-                <p className="mt-2 text-2xl font-semibold">{plan.limit}</p>
-                <p className="mt-2 text-sm text-zinc-500">{plan.note}</p>
+      {/* FAQ */}
+      <section id="faq" className="border-t border-white/10 bg-zinc-900/40 py-20">
+        <div className="mx-auto max-w-3xl px-6">
+          <h2 className="text-center text-2xl font-semibold sm:text-3xl">Dúvidas comuns</h2>
+          <div className="mt-10 space-y-6">
+            {FAQ.map((item) => (
+              <div key={item.q}>
+                <h3 className="font-medium text-zinc-100">{item.q}</h3>
+                <p className="mt-1 text-sm text-zinc-400">{item.a}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* FAQ */}
-      <section id="faq" className="mx-auto max-w-3xl px-6 py-20">
-        <h2 className="text-center text-2xl font-semibold sm:text-3xl">Perguntas frequentes</h2>
-        <div className="mt-10 space-y-6">
-          {FAQ.map((item) => (
-            <div key={item.q}>
-              <h3 className="font-medium">{item.q}</h3>
-              <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">{item.a}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
       {/* Contato */}
-      <section id="contato" className="border-t border-zinc-200 bg-zinc-50 py-20 dark:border-zinc-800 dark:bg-zinc-950">
-        <div className="mx-auto max-w-2xl px-6">
-          <h2 className="text-center text-2xl font-semibold sm:text-3xl">Fale com a gente</h2>
-          <p className="mx-auto mt-3 max-w-md text-center text-sm text-zinc-600 dark:text-zinc-400">
-            Conta um pouco sobre sua operação — respondemos em breve.
-          </p>
-          <div className="mt-10">
-            <LeadForm />
-          </div>
+      <section id="contato" className="mx-auto max-w-2xl px-6 py-20">
+        <h2 className="text-center text-2xl font-semibold sm:text-3xl">Fale com a gente</h2>
+        <p className="mx-auto mt-3 max-w-md text-center text-sm text-zinc-400">
+          Conta um pouco sobre sua operação — respondemos em breve.
+        </p>
+        <div className="mt-10">
+          <LeadForm />
         </div>
       </section>
 
-      <footer className="border-t border-zinc-200 py-8 dark:border-zinc-800">
+      <footer className="border-t border-white/10 py-8">
         <div className="mx-auto max-w-6xl px-6 text-center text-xs text-zinc-500">
-          Núcleo — infraestrutura de software para smart lockers.
+          Núcleo — a inteligência por trás do seu locker.
         </div>
       </footer>
     </main>
