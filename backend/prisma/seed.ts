@@ -21,18 +21,10 @@ async function main() {
     });
   }
 
-  const plans: { code: 'STARTER' | 'PRO' | 'ENTERPRISE'; name: string; maxLockers: number | null }[] = [
-    { code: 'STARTER', name: 'Starter', maxLockers: 3 },
-    { code: 'PRO', name: 'Pro', maxLockers: 20 },
-    { code: 'ENTERPRISE', name: 'Enterprise', maxLockers: null },
-  ];
-  for (const plan of plans) {
-    await prisma.plan.upsert({
-      where: { code: plan.code },
-      update: { name: plan.name, maxLockers: plan.maxLockers },
-      create: plan,
-    });
-  }
+  // Os planos (STARTER/PRO/ENTERPRISE) não ficam aqui — são dado obrigatório
+  // pra aplicação funcionar (ver migration 20260825165116_seed_default_plans),
+  // não dado de conveniência de dev. Rodam via `prisma migrate deploy` em
+  // qualquer ambiente, sem depender de alguém lembrar de rodar o seed.
 
   console.log(`Seed ok. SUPER_ADMIN: ${superAdminEmail} / ${superAdminPassword}`);
 }
