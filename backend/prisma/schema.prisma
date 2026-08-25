@@ -384,6 +384,19 @@ model Notification {
   @@map("notifications")
 }
 
+// Eventos recebidos do provedor de WhatsApp (ex: morador deu "join" no
+// Sandbox). Idempotente por providerEventId — o Twilio reenvia webhook em
+// caso de timeout/erro, nunca deve ser processado duas vezes.
+model WhatsappInboundEvent {
+  id              String   @id @default(uuid())
+  providerEventId String   @unique @map("provider_event_id")
+  fromPhone       String   @map("from_phone")
+  body            String?
+  receivedAt      DateTime @default(now()) @map("received_at")
+
+  @@map("whatsapp_inbound_events")
+}
+
 // Sem tenantId de propósito: captação pré-venda, ainda não existe tenant.
 model Lead {
   id            String   @id @default(uuid())
