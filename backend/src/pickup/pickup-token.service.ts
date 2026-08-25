@@ -40,4 +40,20 @@ export class PickupTokenService {
       data: { revokedAt: new Date() },
     });
   }
+
+  /**
+   * Valida um token bruto (não o hash): existe, não foi revogado, não
+   * expirou. Devolve null pra qualquer caso inválido — quem chama deve
+   * responder de forma genérica, sem diferenciar o motivo (evita
+   * enumeração).
+   */
+  async validate(rawToken: string) {
+    const token = await this.prisma.pickupToken.findUnique({
+      where: { tokenHash: hashToken(rawToken) },
+    });
+    if (!token || token.revokedAt || token.expiresAt < new Date()) {
+      return null;
+    }
+    return token;
+  }
 }

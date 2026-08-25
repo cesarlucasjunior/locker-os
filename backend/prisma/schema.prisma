@@ -93,8 +93,9 @@ model Condominium {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  units   Unit[]
-  lockers Locker[]
+  units      Unit[]
+  lockers    Locker[]
+  deliveries Delivery[]
 
   @@map("condominiums")
 }
@@ -198,9 +199,11 @@ model Delivery {
   createdAt     DateTime        @default(now()) @map("created_at")
   updatedAt     DateTime        @updatedAt @map("updated_at")
 
-  resident     Resident      @relation(fields: [residentId], references: [id])
-  compartment  Compartment?  @relation(fields: [compartmentId], references: [id])
-  pickupTokens PickupToken[]
+  condominium          Condominium           @relation(fields: [condominiumId], references: [id])
+  resident             Resident              @relation(fields: [residentId], references: [id])
+  compartment          Compartment?          @relation(fields: [compartmentId], references: [id])
+  pickupTokens         PickupToken[]
+  pickupAuthorizations PickupAuthorization[]
 
   @@map("deliveries")
 }
@@ -213,9 +216,39 @@ model PickupToken {
   revokedAt  DateTime? @map("revoked_at")
   createdAt  DateTime  @default(now()) @map("created_at")
 
-  delivery Delivery @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  delivery             Delivery              @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  pickupAuthorizations PickupAuthorization[]
 
   @@map("pickup_tokens")
+}
+
+enum PickupAuthorizationStatus {
+  AUTHORIZED
+  OPEN_COMMAND_SENT
+  DOOR_OPENED
+  COMPLETED
+  FAILED
+  EXPIRED
+  REVOKED
+}
+
+model PickupAuthorization {
+  id            String                    @id @default(uuid())
+  deliveryId    String                    @map("delivery_id")
+  pickupTokenId String                    @map("pickup_token_id")
+  status        PickupAuthorizationStatus @default(AUTHORIZED)
+  commandId     String?                   @map("command_id")
+  failureReason String?                   @map("failure_reason")
+  authorizedAt  DateTime                  @default(now()) @map("authorized_at")
+  expiresAt     DateTime                  @map("expires_at")
+  doorOpenedAt  DateTime?                 @map("door_opened_at")
+  doorClosedAt  DateTime?                 @map("door_closed_at")
+  completedAt   DateTime?                 @map("completed_at")
+
+  delivery    Delivery    @relation(fields: [deliveryId], references: [id], onDelete: Cascade)
+  pickupToken PickupToken @relation(fields: [pickupTokenId], references: [id], onDelete: Cascade)
+
+  @@map("pickup_authorizations")
 }
 
 enum HardwareCommandType {

@@ -11,8 +11,9 @@ export class AuditService {
   ) {}
 
   /**
-   * Registra um evento de auditoria. `metadata` nunca deve conter tokens ou
-   * outros dados sensíveis em texto puro — passe apenas hashes/identificadores.
+   * Registra um evento de auditoria disparado por um usuário autenticado
+   * (staff). `metadata` nunca deve conter tokens ou outros dados sensíveis
+   * em texto puro — passe apenas hashes/identificadores.
    */
   async record(
     eventType: string,
@@ -20,15 +21,59 @@ export class AuditService {
     entityId: string,
     metadata?: Record<string, unknown>,
   ): Promise<void> {
+    await this.persist({
+      tenantId: this.tenantContext.getTenantId(),
+      actorType: 'USER',
+      actorId: this.tenantContext.getUserId(),
+      eventType,
+      entityType,
+      entityId,
+      metadata,
+    });
+  }
+
+  /**
+   * Registra um evento de auditoria disparado por um fluxo sem usuário
+   * autenticado (ex: pickup público via token de retirada) — não há
+   * TenantContext disponível, então tenantId precisa vir explícito de quem
+   * chama (derivado da entidade envolvida, não de input do cliente).
+   */
+  async recordUnauthenticated(
+    eventType: string,
+    entityType: string,
+    entityId: string,
+    tenantId: string,
+    metadata?: Record<string, unknown>,
+  ): Promise<void> {
+    await this.persist({
+      tenantId,
+      actorType: 'RESIDENT_TOKEN',
+      actorId: null,
+      eventType,
+      entityType,
+      entityId,
+      metadata,
+    });
+  }
+
+  private async persist(params: {
+    tenantId: string | null;
+    actorType: string;
+    actorId: string | null;
+    eventType: string;
+    entityType: string;
+    entityId: string;
+    metadata?: Record<string, unknown>;
+  }): Promise<void> {
     await this.prisma.auditEvent.create({
       data: {
-        tenantId: this.tenantContext.getTenantId(),
-        actorType: 'USER',
-        actorId: this.tenantContext.getUserId(),
-        eventType,
-        entityType,
-        entityId,
-        metadata: metadata as Prisma.InputJsonValue,
+        tenantId: params.tenantId,
+        actorType: params.actorType,
+        actorId: params.actorId,
+        eventType: params.eventType,
+        entityType: params.entityType,
+        entityId: params.entityId,
+        metadata: params.metadata as Prisma.InputJsonValue,
       },
     });
   }

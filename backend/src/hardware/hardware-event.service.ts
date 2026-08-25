@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { HardwareEvent, HardwareEventType, Prisma } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { isUniqueConstraintError } from '../common/prisma/prisma-errors.util';
@@ -13,7 +14,10 @@ export interface IngestHardwareEventInput {
 
 @Injectable()
 export class HardwareEventService {
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly eventEmitter: EventEmitter2,
+  ) {}
 
   /**
    * Ingestão idempotente: reapresentar o mesmo eventId nunca reprocessa o
@@ -48,10 +52,17 @@ export class HardwareEventService {
 
     await this.applySideEffects(input);
 
-    return this.prisma.hardwareEvent.update({
+    const processed = await this.prisma.hardwareEvent.update({
       where: { id: event.id },
       data: { processedAt: new Date() },
     });
+
+    // Emitido só na primeira vez que o evento é processado (nunca no
+    // atalho de idempotência acima) — quem reage (ex: pickup) nunca vê
+    // o mesmo evento duas vezes.
+    this.eventEmitter.emit(`hardware.${input.type.toLowerCase()}`, processed);
+
+    return processed;
   }
 
   private async applySideEffects(
