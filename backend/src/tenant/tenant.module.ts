@@ -1,5 +1,18 @@
-import { Module } from '@nestjs/common';
+import { Global, Module } from '@nestjs/common';
+import { APP_INTERCEPTOR } from '@nestjs/core';
+import { TenantContext } from './tenant-context';
+import { TenantContextInterceptor } from './tenant-context.interceptor';
+import { TenantService } from './tenant.service';
+import { TenantController } from './tenant.controller';
 
-// Fase 2: TenantContext, guards e isolamento por tenant entram aqui.
-@Module({})
+@Global()
+@Module({
+  controllers: [TenantController],
+  providers: [
+    TenantContext,
+    TenantService,
+    { provide: APP_INTERCEPTOR, useClass: TenantContextInterceptor },
+  ],
+  exports: [TenantContext],
+})
 export class TenantModule {}

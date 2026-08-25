@@ -39,3 +39,26 @@ Alternativa sem Docker (precisa de Postgres rodando localmente e das variáveis 
 cd backend && npm install && npx prisma migrate dev && npm run start:dev
 cd frontend && npm install && npm run dev
 ```
+
+### Seed (dados de desenvolvimento)
+
+Cria um usuário `SUPER_ADMIN` (`admin@nucleo.dev` / senha em `SEED_SUPER_ADMIN_PASSWORD`,
+padrão `dev-password-123`):
+
+```bash
+docker compose exec backend npm run prisma:seed
+# ou, sem Docker: cd backend && npm run prisma:seed
+```
+
+### Depois de adicionar uma dependência nova (`npm install`)
+
+O `node_modules` de cada serviço vive num volume Docker nomeado (evita conflito de
+binários entre host e container). Esse volume **não** se atualiza sozinho quando você
+adiciona uma dependência nova — é preciso recriá-lo:
+
+```bash
+docker compose stop backend   # ou frontend
+docker compose rm -f backend
+docker volume rm locker-os_backend_node_modules
+docker compose up -d --build backend
+```
