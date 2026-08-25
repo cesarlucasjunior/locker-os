@@ -1,10 +1,13 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { randomUUID } from 'node:crypto';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { HARDWARE_GATEWAY } from '../hardware/hardware-gateway.interface';
 import type { HardwareGateway } from '../hardware/hardware-gateway.interface';
 import { PickupTokenService } from './pickup-token.service';
+import { PICKUP_FAILED_EVENT } from './pickup-events';
+import type { PickupFailedEvent } from './pickup-events';
 
 const AUTHORIZATION_TTL_MS = 2 * 60 * 1000; // 2 minutos
 const ACTIVE_STATUSES = [
@@ -25,6 +28,7 @@ export class PickupAuthorizationService {
     private readonly pickupTokenService: PickupTokenService,
     private readonly auditService: AuditService,
     @Inject(HARDWARE_GATEWAY) private readonly hardwareGateway: HardwareGateway,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   /** Prévia pública: só o mínimo pra mostrar a tela de retirada. */
@@ -107,6 +111,13 @@ export class PickupAuthorizationService {
         where: { id: authorization.id },
         data: { status: 'FAILED', failureReason: result.reason, commandId },
       });
+
+      this.eventEmitter.emit(PICKUP_FAILED_EVENT, {
+        deliveryId: delivery.id,
+        tenantId: delivery.tenantId,
+        reason: result.reason,
+      } satisfies PickupFailedEvent);
+
       return { status: 'FAILED', reason: result.reason };
     }
 

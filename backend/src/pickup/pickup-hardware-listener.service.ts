@@ -1,10 +1,12 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { OnEvent } from '@nestjs/event-emitter';
+import { EventEmitter2, OnEvent } from '@nestjs/event-emitter';
 import { PickupAuthorizationStatus } from '@prisma/client';
 import type { HardwareEvent } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { AuditService } from '../audit/audit.service';
 import { PickupTokenService } from './pickup-token.service';
+import { DELIVERY_PICKED_UP_EVENT } from './pickup-events';
+import type { DeliveryPickedUpEvent } from './pickup-events';
 
 /**
  * Reage a eventos de hardware pra avançar a máquina de estados do pickup.
@@ -20,10 +22,32 @@ export class PickupHardwareListenerService {
     private readonly prisma: PrismaService,
     private readonly auditService: AuditService,
     private readonly pickupTokenService: PickupTokenService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
+  // EventEmitter2.emit() não espera listeners assíncronos — uma rejeição
+  // não tratada aqui viraria um unhandled rejection capaz de derrubar o
+  // processo (comportamento padrão do Node desde a v15). Todo handler fica
+  // atrás de um try/catch que só loga.
   @OnEvent('hardware.door_opened')
   async handleDoorOpened(event: HardwareEvent): Promise<void> {
+    try {
+      await this.onDoorOpened(event);
+    } catch (error) {
+      this.logger.error('Falha reagindo a hardware.door_opened', error);
+    }
+  }
+
+  @OnEvent('hardware.door_closed')
+  async handleDoorClosed(event: HardwareEvent): Promise<void> {
+    try {
+      await this.onDoorClosed(event);
+    } catch (error) {
+      this.logger.error('Falha reagindo a hardware.door_closed', error);
+    }
+  }
+
+  private async onDoorOpened(event: HardwareEvent): Promise<void> {
     if (!event.compartmentId) return;
 
     const authorization = await this.findActive(
@@ -45,8 +69,7 @@ export class PickupHardwareListenerService {
     );
   }
 
-  @OnEvent('hardware.door_closed')
-  async handleDoorClosed(event: HardwareEvent): Promise<void> {
+  private async onDoorClosed(event: HardwareEvent): Promise<void> {
     if (!event.compartmentId) return;
 
     const authorization = await this.findActive(
@@ -79,6 +102,11 @@ export class PickupHardwareListenerService {
       authorization.deliveryId,
       authorization.delivery.tenantId,
     );
+
+    this.eventEmitter.emit(DELIVERY_PICKED_UP_EVENT, {
+      deliveryId: authorization.deliveryId,
+      tenantId: authorization.delivery.tenantId,
+    } satisfies DeliveryPickedUpEvent);
 
     this.logger.log(
       `Entrega ${authorization.deliveryId} retirada com sucesso.`,

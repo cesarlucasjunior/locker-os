@@ -124,8 +124,9 @@ model Resident {
   createdAt     DateTime @default(now()) @map("created_at")
   updatedAt     DateTime @updatedAt @map("updated_at")
 
-  unit       Unit       @relation(fields: [unitId], references: [id], onDelete: Cascade)
-  deliveries Delivery[]
+  unit          Unit           @relation(fields: [unitId], references: [id], onDelete: Cascade)
+  deliveries    Delivery[]
+  notifications Notification[]
 
   @@map("residents")
 }
@@ -204,6 +205,7 @@ model Delivery {
   compartment          Compartment?          @relation(fields: [compartmentId], references: [id])
   pickupTokens         PickupToken[]
   pickupAuthorizations PickupAuthorization[]
+  notifications        Notification[]
 
   @@map("deliveries")
 }
@@ -299,6 +301,42 @@ model HardwareEvent {
   compartment Compartment? @relation(fields: [compartmentId], references: [id])
 
   @@map("hardware_events")
+}
+
+enum NotificationChannel {
+  WHATSAPP
+}
+
+enum NotificationType {
+  DELIVERY_AVAILABLE
+  PICKUP_REMINDER
+  PICKUP_CONFIRMATION
+  ERROR
+}
+
+enum NotificationStatus {
+  SENT
+  FAILED
+}
+
+model Notification {
+  id                String              @id @default(uuid())
+  notificationId    String              @unique @map("notification_id")
+  tenantId          String              @map("tenant_id")
+  deliveryId        String?             @map("delivery_id")
+  residentId        String              @map("resident_id")
+  channel           NotificationChannel @default(WHATSAPP)
+  type              NotificationType
+  status            NotificationStatus
+  providerMessageId String?             @unique @map("provider_message_id")
+  failureReason     String?             @map("failure_reason")
+  sentAt            DateTime?           @map("sent_at")
+  createdAt         DateTime            @default(now()) @map("created_at")
+
+  delivery Delivery? @relation(fields: [deliveryId], references: [id])
+  resident Resident  @relation(fields: [residentId], references: [id])
+
+  @@map("notifications")
 }
 
 model AuditEvent {

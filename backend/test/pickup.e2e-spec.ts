@@ -161,6 +161,11 @@ describe('Pickup flow completo (e2e)', () => {
   });
 
   afterAll(async () => {
+    // Dá tempo dos ciclos de porta/handlers de evento disparados por
+    // fire-and-forget (setTimeout, EventEmitter2.emit não aguardado)
+    // terminarem antes de desconectar o Prisma — senão eles tentam usar
+    // uma conexão já fechada e poluem o log com erros inofensivos.
+    await new Promise((resolve) => setTimeout(resolve, 800));
     await app.close();
   });
 

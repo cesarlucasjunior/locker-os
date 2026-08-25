@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { EventEmitter2 } from '@nestjs/event-emitter';
 import { DeliveryStatus, Prisma } from '@prisma/client';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { TenantContext } from '../tenant/tenant-context';
@@ -10,6 +11,8 @@ import { PickupTokenService } from '../pickup/pickup-token.service';
 import { AuditService } from '../audit/audit.service';
 import { CreateDeliveryDto } from './dto/create-delivery.dto';
 import { compatibleSizes } from './compatible-sizes.util';
+import { DELIVERY_STORED_EVENT } from './delivery-events';
+import type { DeliveryStoredEvent } from './delivery-events';
 
 const CANCELLABLE_STATUSES: DeliveryStatus[] = [
   'CREATED',
@@ -24,6 +27,7 @@ export class DeliveryService {
     private readonly tenantContext: TenantContext,
     private readonly pickupTokenService: PickupTokenService,
     private readonly auditService: AuditService,
+    private readonly eventEmitter: EventEmitter2,
   ) {}
 
   async create(dto: CreateDeliveryDto) {
@@ -142,6 +146,12 @@ export class DeliveryService {
     await this.auditService.record('PICKUP_LINK_GENERATED', 'Delivery', id, {
       expiresAt: pickupToken.expiresAt,
     });
+
+    this.eventEmitter.emit(DELIVERY_STORED_EVENT, {
+      deliveryId: id,
+      tenantId: delivery.tenantId,
+      pickupToken: pickupToken.token,
+    } satisfies DeliveryStoredEvent);
 
     return { delivery: updated, pickupToken };
   }

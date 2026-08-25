@@ -56,6 +56,31 @@ export class AuditService {
     });
   }
 
+  /**
+   * Registra um evento de auditoria disparado pelo próprio sistema, fora de
+   * qualquer requisição (ex: reação a um evento de domínio via event
+   * emitter, como o envio de uma notificação). Nunca assume que há um
+   * TenantContext ativo, mesmo que o listener tenha sido originado dentro
+   * de uma requisição autenticada — o disparo pode ser assíncrono.
+   */
+  async recordSystem(
+    eventType: string,
+    entityType: string,
+    entityId: string,
+    tenantId: string,
+    metadata?: Record<string, unknown>,
+  ): Promise<void> {
+    await this.persist({
+      tenantId,
+      actorType: 'SYSTEM',
+      actorId: null,
+      eventType,
+      entityType,
+      entityId,
+      metadata,
+    });
+  }
+
   private async persist(params: {
     tenantId: string | null;
     actorType: string;

@@ -152,6 +152,9 @@ describe('Hardware abstraction + Virtual Locker (e2e)', () => {
   });
 
   afterAll(async () => {
+    // Ver comentário equivalente em pickup.e2e-spec.ts: dá tempo dos ciclos
+    // de porta fire-and-forget terminarem antes de fechar o Prisma.
+    await new Promise((resolve) => setTimeout(resolve, 800));
     await app.close();
   });
 
