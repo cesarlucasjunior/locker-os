@@ -5,7 +5,12 @@ import helmet from 'helmet';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create<NestExpressApplication>(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
+    // rawBody: precisamos do corpo bruto pra validar a assinatura
+    // X-Hub-Signature-256 dos webhooks da Meta (o JSON reserializado não
+    // bate byte a byte com o que foi assinado).
+    rawBody: true,
+  });
 
   app.use(helmet());
   // Necessário atrás do proxy do Cloud Run: sem isso req.protocol sempre
