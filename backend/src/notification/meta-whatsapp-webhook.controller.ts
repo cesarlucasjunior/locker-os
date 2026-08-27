@@ -14,10 +14,16 @@ import { PrismaService } from '../common/prisma/prisma.service';
 import { isUniqueConstraintError } from '../common/prisma/prisma-errors.util';
 import { Public } from '../auth/decorators/public.decorator';
 
+interface MetaMessageStatus {
+  id: string;
+  status: 'sent' | 'delivered' | 'read' | 'failed';
+  errors?: { code: number; title: string; message?: string }[];
+}
 interface MetaWebhookEntry {
   changes?: {
     value?: {
       messages?: { id: string; from: string; text?: { body: string } }[];
+      statuses?: MetaMessageStatus[];
     };
   }[];
 }
@@ -77,25 +83,45 @@ export class MetaWhatsAppWebhookController {
     }
 
     const payload = req.body as MetaWebhookPayload;
-    const messages =
+    const values =
       payload.entry?.flatMap(
-        (entry) =>
-          entry.changes?.flatMap((change) => change.value?.messages ?? []) ??
-          [],
+        (entry) => entry.changes?.map((c) => c.value) ?? [],
       ) ?? [];
 
-    for (const message of messages) {
-      try {
-        await this.prisma.whatsappInboundEvent.create({
-          data: {
-            providerEventId: message.id,
-            fromPhone: message.from,
-            body: message.text?.body,
-          },
-        });
-      } catch (error) {
-        if (!isUniqueConstraintError(error)) throw error;
-        // Reenvio do mesmo id (retry da Meta) — já processado, ignora.
+    for (const value of values) {
+      for (const message of value?.messages ?? []) {
+        try {
+          await this.prisma.whatsappInboundEvent.create({
+            data: {
+              providerEventId: message.id,
+              fromPhone: message.from,
+              body: message.text?.body,
+            },
+          });
+        } catch (error) {
+          if (!isUniqueConstraintError(error)) throw error;
+          // Reenvio do mesmo id (retry da Meta) — já processado, ignora.
+        }
+      }
+
+      // Atualização de status de entrega (sent/delivered/read/failed) de uma
+      // mensagem que a própria Núcleo mandou. Sem isso, um envio que a API
+      // aceitou (retorno 2xx) mas o WhatsApp não conseguiu entregar ficava
+      // com status SENT pra sempre, sem nenhum sinal do que aconteceu.
+      for (const status of value?.statuses ?? []) {
+        if (status.status !== 'failed') continue;
+        const error = status.errors?.[0];
+        await this.prisma.notification
+          .updateMany({
+            where: { providerMessageId: status.id },
+            data: {
+              status: 'FAILED',
+              failureReason: error
+                ? `META_ERROR_${error.code}_${error.title}`
+                : 'META_DELIVERY_FAILED',
+            },
+          })
+          .catch(() => undefined);
       }
     }
 
