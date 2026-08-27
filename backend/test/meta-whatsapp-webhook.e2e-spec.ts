@@ -11,7 +11,9 @@ const APP_SECRET = 'test-meta-app-secret';
 const VERIFY_TOKEN = 'test-verify-token';
 
 function sign(body: string): string {
-  return 'sha256=' + createHmac('sha256', APP_SECRET).update(body).digest('hex');
+  return (
+    'sha256=' + createHmac('sha256', APP_SECRET).update(body).digest('hex')
+  );
 }
 
 function payloadFor(messageId: string, from: string, text: string) {
@@ -63,7 +65,11 @@ describe('Webhook WhatsApp (Meta) (e2e)', () => {
   it('GET responde o challenge quando o verify_token bate', async () => {
     await request(app.getHttpServer())
       .get(WEBHOOK_PATH)
-      .query({ 'hub.mode': 'subscribe', 'hub.verify_token': VERIFY_TOKEN, 'hub.challenge': '123456' })
+      .query({
+        'hub.mode': 'subscribe',
+        'hub.verify_token': VERIFY_TOKEN,
+        'hub.challenge': '123456',
+      })
       .expect(200)
       .expect('123456');
   });
@@ -71,7 +77,11 @@ describe('Webhook WhatsApp (Meta) (e2e)', () => {
   it('GET rejeita verify_token errado', async () => {
     await request(app.getHttpServer())
       .get(WEBHOOK_PATH)
-      .query({ 'hub.mode': 'subscribe', 'hub.verify_token': 'errado', 'hub.challenge': '123456' })
+      .query({
+        'hub.mode': 'subscribe',
+        'hub.verify_token': 'errado',
+        'hub.challenge': '123456',
+      })
       .expect(403);
   });
 
@@ -95,7 +105,11 @@ describe('Webhook WhatsApp (Meta) (e2e)', () => {
   });
 
   it('POST rejeita assinatura forjada', async () => {
-    const body = payloadFor(`wamid-forged-${Date.now()}`, '5511999998888', 'oi');
+    const body = payloadFor(
+      `wamid-forged-${Date.now()}`,
+      '5511999998888',
+      'oi',
+    );
     const raw = JSON.stringify(body);
 
     await request(app.getHttpServer())
